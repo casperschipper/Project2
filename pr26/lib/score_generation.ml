@@ -175,9 +175,7 @@ type interval_phase =
   | HaveTransition of step * int
 
 (* Which of HARMONY's two "row principles" is active, and its own running
-   state - a variant instead of two separate [continuing_state] fields since
-   only one is ever meaningful for a given formula (chosen once, at
-   formula-load time, never mixed). [tr]/[matrix]/[forbidden] are constant
+   state. [tr]/[matrix]/[forbidden] are constant
    for the whole run, kept alongside the evolving [phase]/[seen_since_reset]
    so [resolve_step]'s [Har] case doesn't need extra parameters threaded in
    just for this - mirrors how ROW's own [tr]/[transposition] are already
@@ -216,6 +214,11 @@ type har_state_t =
    [build_score]) rather than rebuilt fresh each time: EMR-3 6.2/8.2 are
    explicit that a selection cycle "passes over the layers and can only
    make a fresh start with a new variant group". *)
+
+(* 
+  In a single run, the state of the selection principles is threaded through between 
+  several layers of variants.
+*)
 type continuing_state = {
   instr_state : instrument sel_state;
   ed_state : entrydelay sel_state;
