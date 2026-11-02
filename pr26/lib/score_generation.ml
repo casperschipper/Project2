@@ -8,25 +8,16 @@ open Observable_selection
 type note_diagnostics = {
   (* [false] if could not keep duration requirement *)
   duration_ok : bool;
-  (* [false] if percussion / pitched between register and harmony principles could not be fulfilled *)
+  (* [false] if there is a conflict between register and harmony on selecting percussion or pitched event *)
   pitch_ok : bool;
-  (* [false] iff HARMONY's INTERVAL principle hit its "restrictions too
-     strict" fallback for this note (see [proto.harmony_matrix_ok]) - always
-     [true] under ROW. Kept separate from [pitch_ok] since it's a distinct
-     failure mode with its own comment. *)
+  (* [false] harmony interval matrix has reached a dead end, the matrix is too strict *)
   harmony_matrix_ok : bool;
-  (* [true] iff this note's instrument had already been picked earlier within
-     the same autonomous-density chord *and* no other otherwise-compatible
-     instrument was still unused - i.e. there genuinely weren't enough
-     distinct instruments to "score" the chord without reusing one (EMR-3
-     8.16). Picking an unused instrument is always preferred first (see
-     [resolve_step]'s [Ins] case), so this never fires just because the
-     ensemble happened to land on the same instrument again while others
-     were still free. *)
+  (* [true] ran out of instruments to score a desired "automous density" *)
   instrument_repeated : bool;
 }
 
-(* Notes are the fundamental lowest level type of events in PR2 *)
+(* Notes are the fundamental events in PR2, note that the starting time is not included in the concept, 
+as one time-point (known as Entry) can have more notes starting (a chord). *)
 type note = {
   time : float;
   instrument : instr;
@@ -50,15 +41,13 @@ type entry = {
   time : float;
   entrydelay : float;
   notes : note list;
-  instrument : instr option;
+  instrument : instr option; (* only used if density is Instrument-based?*)
   performance : Performance.t option;
   dynamic : Dynamic.t option;
   duration : duration option;
   pitch : pitch option;
-  (* see [note_diagnostics.instrument_repeated] - true if any note in this
-     entry is. *)
-  instrument_repeated : bool;
-  (* [true] iff this is a REST (EMR-3 7.4), spliced in by
+  (* 
+      [true] iff this is a REST (EMR-3 7.4), spliced in by
      [insert_rests_entries]/[insert_rests_common_harmony_layer] - never a
      genuinely resolved entry (those always have [notes <> []]). Every
      other field mirrors an empty/silent event: [notes = []],
@@ -94,9 +83,8 @@ let calculate_number_of_events variant_duration entry_delay_principle
 
 (* ---- Hierarchical entry resolution ---- *)
 
-(* A parameter that can be chord-wide or per-note (MOD-DUR/MOD-DYN/MOD-PERF)
-   ends up either as one [Shared] value copied to every note, or as one
-   independently-resolved value [PerNote] per note. *)
+(* Parameters (for example: duration, dynamic) can be calculate
+per Chord (= Shared) or per Note. *)
 type 'a note_value = Shared of 'a | PerNote of 'a list
 
 let value_at note_values i =
@@ -106,9 +94,17 @@ let value_at note_values i =
   A "proto" is a note being build up parameter by parameter.
   The "hierarchy" in PR2 refers to the order of computation. 
   Later parameters may be limited in their choice by already computed ones.
-  The filtering for this always happens on the ensemble level. 
-  If no element can be picked, PR2 will pick a "wrong" one and insert a warning.
-  If instrument density is used, the density is only known when the instrument has been picked @luc?
+  To give one example, if an instrument has been picked, only register will be possible that can be played by the instrument.
+
+  Often if you do not have Instrument as the primary parameter, it will still be the limiting factor:
+  For example, computing duration first, will limit other parameters to those that the instruments capable of playing the duration.
+
+  Only duration/entrydelay and register/pitch are exceptions, where there is a more explicit relation.
+
+  The filtering of values from selection principles always happens to the ensemble values.
+  So the principle is not "aware" of what has been filtered out, blocked values are taken out before selection takes place.
+
+  If no element can be picked, PR2 will allow to pick "wrong" one and insert a warning.
   *)
 type proto = {
   entrydelay : entrydelay option;
@@ -1780,14 +1776,16 @@ let resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~perf_mode
 
 (* HARMONY's CHORD principle (EMR-3 §8.2/§9.2):
   When you choose CHORD principle, the harmony is formed by picking chords from a table provided by the composer.
-  You can choose what principle is used to pick the order chords are picked.
+  You can choose what principle is used to pick the order in which those chords are selected.
   You can also set a principle for transposing the chords.
-  Using the chord principle, will also mean that vertical density per entry is controlled by the same principles.
+  
+  By definition, using chord principle, the size of the chord will also control the number of notes in the entry.
+  It thus becomes also the density principle. §8.2, p.102.
 
-  Chords are voiced by picking instruments until the required density for the chord is reached.
-  (This works similar to autonomous density).
-
-  Note that chords may also contain percussion notes, but these are not transposed.
+  Voicing: 
+  Chords are voiced by picking instruments until all pitches in the chord are covered.
+  
+  Note that chords may also contain percussion notes, but these are not transposed (!)
 *)
 let resolve_layer_chord_density ~variant ~layer ~n_events ~hierarchy ~perf_mode
     ~dyn_mode ~dur_relation ~reg_mode states0 =
@@ -1964,7 +1962,6 @@ let entry_of_group ~variant ~layer ~(seq : Debug_log.entry_seq) time
         dynamic = None;
         duration = Some (Duration ed);
         pitch = None;
-        instrument_repeated = false;
         is_rest = true;
         id;
       }
@@ -1984,10 +1981,6 @@ let entry_of_group ~variant ~layer ~(seq : Debug_log.entry_seq) time
         dynamic = uniform_value (fun (n : note) -> n.dynamic) notes;
         duration = uniform_value (fun (n : note) -> n.duration) notes;
         pitch = uniform_value (fun (n : note) -> n.pitch) notes;
-        instrument_repeated =
-          List.exists
-            (fun (n : note) -> n.diagnostics.instrument_repeated)
-            notes;
         is_rest = false;
         id;
       }
@@ -2193,7 +2186,6 @@ let mk_rest_entry ~variant ~layer ~before ~time ~duration : entry =
     dynamic = None;
     duration = Some (Duration duration);
     pitch = None;
-    instrument_repeated = false;
     is_rest = true;
     id = { Debug_log.variant; layer; seq = Debug_log.RestBefore before };
   }

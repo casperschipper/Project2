@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "seed": 4,
-  "variantDuration": "30.0",
+  "variantDuration": "70.0",
   "numberOfVariants": 1,
   "octaveDivision": 12,
   "hierarchy": [
@@ -13,18 +13,9 @@
     "Dur",
     "Har"
   ],
-  "union": "common-harmony",
+  "union": "none",
   "density": {
-    "kind": "autonomous",
-    "low": 1,
-    "high": 1,
-    "principle": {
-      "kind": "group",
-      "element": "series",
-      "repetition": "series",
-      "minRepetitions": 1,
-      "maxRepetitions": 4
-    }
+    "kind": "instrument-density"
   },
   "durationRelation": {
     "kind": "independent",
@@ -34,12 +25,12 @@
   "comment": "",
   "outputDir": null,
   "rowZeroBased": true,
-  "numberOfInstrumentGroups": 2,
+  "numberOfInstrumentGroups": 1,
   "instruments": [
     {
       "name": "guitar1",
-      "chordSizeMin": 6,
-      "chordSizeMax": 6,
+      "chordSizeMin": 1,
+      "chordSizeMax": 1,
       "performance": [
         "normal",
         "muted",
@@ -97,7 +88,7 @@
     {
       "name": "piano",
       "chordSizeMin": 1,
-      "chordSizeMax": 10,
+      "chordSizeMax": 1,
       "performance": [
         "normal",
         "pizzicato"
@@ -179,26 +170,17 @@
   ],
   "instrumentTable": [
     [
-      0,
-      1,
-      2,
-      3
-    ],
-    [
-      0
-    ],
-    [
-      2,
-      3
+      2
     ]
   ],
   "instrumentGroupNames": [
-    "",
-    "",
     ""
   ],
   "instrumentEnsemble": {
-    "kind": "series"
+    "kind": "sequence",
+    "values": [
+      0
+    ]
   },
   "instrumentPrinciple": {
     "kind": "series"
@@ -247,27 +229,27 @@
         "startMin": 0,
         "startMax": 0.1,
         "endMin": 0,
-        "endMax": 1
+        "endMax": 0.1
       },
       {
         "portion": 1,
         "startMin": 0,
-        "startMax": 1,
-        "endMin": 0.7,
-        "endMax": 0.7
+        "startMax": 0.1,
+        "endMin": 0.2,
+        "endMax": 0.4
       },
       {
         "portion": 1,
-        "startMin": 0.7,
-        "startMax": 0.7,
+        "startMin": 0.2,
+        "startMax": 0.4,
         "endMin": 0,
         "endMax": 0.3
       },
       {
         "portion": 1,
-        "startMin": 0.3,
-        "startMax": 0.5,
-        "endMin": 0,
+        "startMin": 0,
+        "startMax": 0.3,
+        "endMin": 0.1,
         "endMax": 1
       }
     ]
@@ -283,10 +265,7 @@
   "durationTable": [
     [
       0,
-      1,
-      2,
-      3,
-      4
+      1
     ],
     [
       2,
@@ -300,7 +279,10 @@
     ]
   ],
   "durationEnsemble": {
-    "kind": "series"
+    "kind": "sequence",
+    "values": [
+      0
+    ]
   },
   "durationPrinciple": {
     "kind": "series"
@@ -438,11 +420,14 @@
   },
   "registerMode": "per-chord",
   "restMode": {
-    "kind": "off"
+    "kind": "before-sound-entry",
+    "d1": 5,
+    "d2": 20
   },
   "rests": [
-    "0.5",
-    "1.0"
+    "1.0",
+    "2.0",
+    "3.0"
   ],
   "restTable": [
     [
@@ -456,7 +441,7 @@
   "restPrinciple": {
     "kind": "alea"
   },
-  "harmonyPrinciple": "row",
+  "harmonyPrinciple": "interval",
   "row": [
     "1",
     "4",
@@ -528,6 +513,19 @@
         false,
         false,
         false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
         false,
         false,
         false,
@@ -541,20 +539,7 @@
         false,
         false,
         false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false,
-        false
-      ],
-      [
-        false,
-        false,
-        false,
-        false,
-        false,
+        true,
         false,
         false,
         false,

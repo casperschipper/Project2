@@ -469,7 +469,10 @@ let () =
           assert (entries <> []);
           List.iter
             (fun (e : Pr26.Score_generation.entry) ->
-              assert (not e.instrument_repeated))
+              List.iter
+                (fun (n : Pr26.Score_generation.note) ->
+                  assert (not n.diagnostics.instrument_repeated))
+                e.notes)
             entries;
           print_endline
             "autonomous density: an unused compatible instrument is always \
@@ -551,7 +554,11 @@ let () =
           assert (entries <> []);
           assert (
             List.for_all
-              (fun (e : Pr26.Score_generation.entry) -> e.instrument_repeated)
+              (fun (e : Pr26.Score_generation.entry) ->
+                List.exists
+                  (fun (n : Pr26.Score_generation.note) ->
+                    n.diagnostics.instrument_repeated)
+                  e.notes)
               entries);
           print_endline
             "autonomous density: a genuine instrument shortage still flags \
