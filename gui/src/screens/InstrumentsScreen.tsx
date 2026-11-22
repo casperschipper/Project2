@@ -186,7 +186,7 @@ function InstrumentCard({
               label="Chord size"
               helpKey="fields/instrument-chordsize"
               path={`${path}.chordsize`}
-              hint="Fewest and most notes this instrument can sound at once."
+              hint="Min and max amount of simultaneous notes for this instrument"
             >
               <div className="field__row">
                 <input

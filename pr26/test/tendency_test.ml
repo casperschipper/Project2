@@ -50,7 +50,7 @@ let test_tendency_repeated_sampling () =
   print_endline "\ntest tendency mask: sampling the same window repeatedly";
   let positions = Array.init 1000 (fun i -> float_of_int i /. 1000.0) in
   let window = function
-    | STendency (TendencyState { lo; hi; _ }) -> (lo, hi)
+    | STendency s -> tendency_bounds s
     | _ -> assert false
   in
   let state0 = sel_init (Tendency test_mask) 4 (elements_of_array positions) in
@@ -63,6 +63,36 @@ let test_tendency_repeated_sampling () =
   let state' = sel_advance_window state2 in
   Printf.printf "advancing the window moves to a new slice: %b\n"
     (window state2 <> window state')
+
+(* Values crossed out by a restriction keep their place in the ensemble: the
+   window must stay over the same positions, never slide onto the values
+   that remain. *)
+let test_tendency_masked_window () =
+  print_endline "\ntest tendency mask: crossed-out values don't shift the window";
+  let arr = Array.init 10 (fun i -> i) in
+  (* window 0.0-0.3 covers indices 0, 1, 2 *)
+  let draws p = List.init 1000 (fun _ -> tendency_sample_masked p arr 0.0 0.3) in
+  let only_two =
+    draws (fun v -> v >= 2)
+    |> List.for_all (function Value 2 -> true | _ -> false)
+  in
+  Printf.printf "with 0 and 1 crossed out, only 2 is picked: %b\n" only_two;
+  let all_impossible =
+    draws (fun v -> v >= 3)
+    |> List.for_all (function Impossible v -> v <= 2 | Value _ -> false)
+  in
+  Printf.printf
+    "with the whole window crossed out, the window's own value is impossible: %b\n"
+    all_impossible;
+  let unrestricted_same =
+    let s = Random.get_state () in
+    let a = List.init 100 (fun _ -> get_value (tendency_sample_masked (fun _ -> true) arr 0.2 0.7)) in
+    Random.set_state s;
+    let b = List.init 100 (fun _ -> tendency_sample arr 0.2 0.7) in
+    a = b
+  in
+  Printf.printf "with nothing crossed out, same as an unmasked sample: %b\n"
+    unrestricted_same
 
 let test_estimating_entry_delay () =
   let entry_delay_array =
@@ -104,4 +134,5 @@ let () =
   Random.init 93;
   test_tendency_mask ();
   test_tendency_repeated_sampling ();
+  test_tendency_masked_window ();
   test_estimating_entry_delay ()

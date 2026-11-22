@@ -1,708 +1,196 @@
 # layer 0
-v0.L0.E0.n0   0.000  0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E1.n0   0.100  0.100      0.300    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E2.n0   0.200  0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E3.n0   0.300  0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E4.n0   0.400  0.100      0.200    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E5.n0   0.500  0.100      0.100    piano      normal      ppp     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E6.n0   0.600  0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E7.n0   0.700  0.100      0.200    piano      normal      ppp     5.4  
-v0.L0.E8.n0   0.800  0.100      0.100    piano      normal      ppp     5.10 
-v0.L0.E9.n0   0.900  0.100      0.100    piano      normal      fff     5.12 
-v0.L0.E10.n0  1.000  0.100      0.300    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E11.n0  1.100  0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E12.n0  1.200  0.100      0.800    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E13.n0  1.300  0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E14.n0  1.400  0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E15.n0  1.500  0.100      0.500    piano      normal      ppp     5.4  
-v0.L0.E16.n0  1.600  0.100      0.500    piano      normal      ppp     5.1  
-v0.L0.E17.n0  1.700  0.100      5.000    piano      normal      fff     5.3   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E18.n0  1.800  0.100      0.100    piano      normal      ppp     5.2  
-v0.L0.E19.n0  1.900  0.100      0.200    piano      normal      fff     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E20.n0  2.000  0.100      0.300    piano      normal      fff     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E21.n0  2.100  0.100      0.100    piano      normal      ppp     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E22.n0  2.200  0.100      0.100    piano      normal      ppp     5.9  
-v0.L0.E23.n0  2.300  0.100      0.500    piano      normal      fff     5.4  
-v0.L0.E24.n0  2.400  0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E25.n0  2.500  0.100      0.100    piano      normal      ppp     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E26.n0  2.600  0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E27.n0  2.700  0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E28.n0  2.800  0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E29.n0  2.900  0.100      0.800    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E30.n0  3.000  0.100      0.200    piano      normal      fff     5.3  
-v0.L0.E31.n0  3.100  0.100      0.500    piano      normal      ppp     5.4  
-v0.L0.E32.n0  3.200  0.100      0.300    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E33.n0  3.300  0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E34.n0  3.400  0.100      0.100    piano      normal      ppp     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E35.n0  3.500  0.100      5.000    piano      normal      fff     7.6   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.6 did not agree between register and harmony
-v0.L0.E36.n0  3.600  0.100      0.200    piano      normal      fff     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E37.n0  3.700  0.100      0.800    piano      normal      ppp     5.8  
-v0.L0.E38.n0  3.800  0.100      0.100    piano      normal      ppp     5.9  
-v0.L0.E39.n0  3.900  0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E40.n0  4.000  0.100      0.100    piano      normal      ppp     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E41.n0  4.100  0.100      0.500    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E42.n0  4.200  0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E43.n0  4.300  0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E44.n0  4.400  0.100      0.500    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E45.n0  4.500  0.100      0.200    piano      normal      ppp     5.1  
-v0.L0.E46.n0  4.600  0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E47.n0  4.700  0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E48.n0  4.800  0.100      0.300    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E49.n0  4.900  0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E50.n0  5.000  0.100      0.100    piano      normal      fff     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E51.n0  5.100  0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E52.n0  5.200  0.100      0.300    piano      normal      fff     5.5  
-v0.L0.E53.n0  5.300  0.100      5.000    piano      normal      ppp     5.8   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E54.n0  5.400  0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E55.n0  5.500  0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E56.n0  5.600  0.100      0.500    piano      normal      fff     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E57.n0  5.700  0.100      0.100    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E58.n0  5.800  0.100      0.200    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E59.n0  5.900  0.100      0.300    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E60.n0  6.000  0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E61.n0  6.100  0.100      0.200    piano      normal      ppp     5.1  
-v0.L0.E62.n0  6.200  0.100      0.300    piano      normal      fff     5.3  
-v0.L0.E63.n0  6.300  0.100      0.800    piano      normal      ppp     5.4  
-v0.L0.E64.n0  6.400  0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E65.n0  6.500  0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E66.n0  6.600  0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E67.n0  6.700  0.100      0.100    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E68.n0  6.800  0.100      0.100    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E69.n0  6.900  0.100      0.100    piano      normal      fff     5.8  
-v0.L0.E70.n0  7.000  0.100      0.500    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E71.n0  7.100  0.100      5.000    piano      normal      fff     6.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.4 did not agree between register and harmony
-v0.L0.E72.n0  7.200  0.100      0.100    piano      normal      ppp     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E73.n0  7.300  0.100      0.800    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E74.n0  7.400  0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E75.n0  7.500  0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E76.n0  7.600  0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E77.n0  7.700  0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E78.n0  7.800  0.100      0.200    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E79.n0  7.900  0.100      0.500    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E80.n0  8.000  0.100      0.500    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E81.n0  8.100  0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E82.n0  8.200  0.100      0.100    piano      normal      ppp     5.2  
-v0.L0.E83.n0  8.300  0.100      0.200    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E84.n0  8.400  0.100      0.300    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E85.n0  8.500  0.100      0.100    piano      normal      fff     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E86.n0  8.600  0.100      0.100    piano      normal      ppp     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E87.n0  8.700  0.100      0.300    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E88.n0  8.800  0.100      0.100    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E89.n0  8.900  0.100      5.000    piano      normal      ppp     6.12  # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.12 did not agree between register and harmony
-v0.L0.E90.n0  9.000  0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E91.n0  9.100  0.100      0.200    piano      normal      ppp     5.1  
-v0.L0.E92.n0  9.200  0.100      0.500    piano      normal      fff     5.4  
-v0.L0.E93.n0  9.300  0.100      0.300    piano      normal      ppp     5.1  
-v0.L0.E94.n0  9.400  0.100      0.100    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E95.n0  9.500  0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E96.n0  9.600  0.100      0.800    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E97.n0  9.700  0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.R98     9.800  1.000      1.000    REST       -           -       -    
-v0.L0.E98.n0  10.800 0.100      0.100    piano      normal      fff     5.2  
-v0.L0.E99.n0  10.900 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E100.n0 11.000 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E101.n0 11.100 0.100      0.100    piano      normal      ppp     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E102.n0 11.200 0.100      0.100    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E103.n0 11.300 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E104.n0 11.400 0.100      0.200    piano      normal      fff     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E105.n0 11.500 0.100      0.300    piano      normal      ppp     5.12 
-v0.L0.E106.n0 11.600 0.100      0.500    piano      normal      ppp     5.4  
-v0.L0.E107.n0 11.700 0.100      5.000    piano      normal      fff     5.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E108.n0 11.800 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E109.n0 11.900 0.100      0.800    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E110.n0 12.000 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E111.n0 12.100 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E112.n0 12.200 0.100      0.200    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E113.n0 12.300 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E114.n0 12.400 0.100      0.500    piano      normal      fff     5.2  
-v0.L0.E115.n0 12.500 0.100      0.500    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E116.n0 12.600 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E117.n0 12.700 0.100      0.100    piano      normal      ppp     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E118.n0 12.800 0.100      0.300    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E119.n0 12.900 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E120.n0 13.000 0.100      0.100    piano      normal      ppp     5.10 
-v0.L0.E121.n0 13.100 0.100      0.100    piano      normal      fff     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E122.n0 13.200 0.100      0.200    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E123.n0 13.300 0.100      0.300    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E124.n0 13.400 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E125.n0 13.500 0.100      5.000    piano      normal      ppp     6.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.1 did not agree between register and harmony
-v0.L0.E126.n0 13.600 0.100      0.100    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E127.n0 13.700 0.100      0.200    piano      normal      ppp     5.4  
-v0.L0.E128.n0 13.800 0.100      0.500    piano      normal      ppp     5.1  
-v0.L0.E129.n0 13.900 0.100      0.500    piano      normal      fff     5.3  
-v0.L0.E130.n0 14.000 0.100      0.300    piano      normal      ppp     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E131.n0 14.100 0.100      0.100    piano      normal      fff     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E132.n0 14.200 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E133.n0 14.300 0.100      0.100    piano      normal      ppp     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E134.n0 14.400 0.100      0.100    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E135.n0 14.500 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E136.n0 14.600 0.100      0.100    piano      normal      ppp     5.10 
-v0.L0.E137.n0 14.700 0.100      0.100    piano      normal      fff     5.12 
-v0.L0.E138.n0 14.800 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E139.n0 14.900 0.100      0.800    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E140.n0 15.000 0.100      0.300    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E141.n0 15.100 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E142.n0 15.200 0.100      0.200    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E143.n0 15.300 0.100      5.000    piano      normal      ppp     7.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.4 did not agree between register and harmony
-v0.L0.E144.n0 15.400 0.100      0.200    piano      normal      fff     5.1  
-v0.L0.E145.n0 15.500 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E146.n0 15.600 0.100      0.100    piano      normal      ppp     5.2  
-v0.L0.E147.n0 15.700 0.100      0.300    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E148.n0 15.800 0.100      0.100    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E149.n0 15.900 0.100      0.100    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E150.n0 16.000 0.100      0.100    piano      normal      ppp     5.9  
-v0.L0.E151.n0 16.100 0.100      0.300    piano      normal      fff     5.4  
-v0.L0.E152.n0 16.200 0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E153.n0 16.300 0.100      0.500    piano      normal      ppp     5.12 
-v0.L0.E154.n0 16.400 0.100      0.200    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E155.n0 16.500 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E156.n0 16.600 0.100      0.800    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E157.n0 16.700 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E158.n0 16.800 0.100      0.500    piano      normal      fff     5.3  
-v0.L0.E159.n0 16.900 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E160.n0 17.000 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E161.n0 17.100 0.100      5.000    piano      normal      ppp     7.3   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.3 did not agree between register and harmony
-v0.L0.E162.n0 17.200 0.100      0.200    piano      normal      ppp     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E163.n0 17.300 0.100      0.300    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E164.n0 17.400 0.100      0.200    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E165.n0 17.500 0.100      0.100    piano      normal      ppp     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E166.n0 17.600 0.100      0.100    piano      normal      ppp     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E167.n0 17.700 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E168.n0 17.800 0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E169.n0 17.900 0.100      0.300    piano      normal      ppp     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E170.n0 18.000 0.100      0.500    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E171.n0 18.100 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E172.n0 18.200 0.100      0.800    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E173.n0 18.300 0.100      0.500    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E174.n0 18.400 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E175.n0 18.500 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E176.n0 18.600 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.R177    18.700 2.000      2.000    REST       -           -       -    
-v0.L0.E177.n0 20.700 0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E178.n0 20.800 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E179.n0 20.900 0.100      5.000    piano      normal      ppp     7.6   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.6 did not agree between register and harmony
-v0.L0.E180.n0 21.000 0.100      0.100    piano      normal      fff     5.5  
-v0.L0.E181.n0 21.100 0.100      0.100    piano      normal      ppp     5.8  
-v0.L0.E182.n0 21.200 0.100      0.100    piano      normal      ppp     5.9  
-v0.L0.E183.n0 21.300 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E184.n0 21.400 0.100      0.200    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E185.n0 21.500 0.100      0.300    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E186.n0 21.600 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E187.n0 21.700 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E188.n0 21.800 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E189.n0 21.900 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E190.n0 22.000 0.100      0.100    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E191.n0 22.100 0.100      0.200    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E192.n0 22.200 0.100      0.500    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E193.n0 22.300 0.100      0.500    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E194.n0 22.400 0.100      0.300    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E195.n0 22.500 0.100      0.800    piano      normal      ppp     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E196.n0 22.600 0.100      0.100    piano      normal      ppp     5.5  
-v0.L0.E197.n0 22.700 0.100      5.000    piano      normal      fff     7.8   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.8 did not agree between register and harmony
-v0.L0.E198.n0 22.800 0.100      0.100    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E199.n0 22.900 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E200.n0 23.000 0.100      0.300    piano      normal      ppp     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E201.n0 23.100 0.100      0.100    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E202.n0 23.200 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E203.n0 23.300 0.100      0.300    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E204.n0 23.400 0.100      0.800    piano      normal      ppp     5.4  
-v0.L0.E205.n0 23.500 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E206.n0 23.600 0.100      0.200    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E207.n0 23.700 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E208.n0 23.800 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E209.n0 23.900 0.100      0.500    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E210.n0 24.000 0.100      0.500    piano      normal      fff     5.2  
-v0.L0.E211.n0 24.100 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E212.n0 24.200 0.100      0.100    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E213.n0 24.300 0.100      0.100    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E214.n0 24.400 0.100      0.200    piano      normal      ppp     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E215.n0 24.500 0.100      5.000    piano      normal      fff     7.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.4 did not agree between register and harmony
-v0.L0.E216.n0 24.600 0.100      0.500    piano      normal      fff     5.10 
-v0.L0.E217.n0 24.700 0.100      0.200    piano      normal      ppp     5.12 
-v0.L0.E218.n0 24.800 0.100      0.800    piano      normal      ppp     5.4  
-v0.L0.E219.n0 24.900 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E220.n0 25.000 0.100      0.300    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E221.n0 25.100 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E222.n0 25.200 0.100      0.500    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E223.n0 25.300 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E224.n0 25.400 0.100      0.300    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E225.n0 25.500 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E226.n0 25.600 0.100      0.200    piano      normal      ppp     5.2  
-v0.L0.E227.n0 25.700 0.100      0.100    piano      normal      fff     5.6  
-v0.L0.E228.n0 25.800 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E229.n0 25.900 0.100      0.100    piano      normal      ppp     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E230.n0 26.000 0.100      0.100    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E231.n0 26.100 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E232.n0 26.200 0.100      0.100    piano      normal      ppp     5.10 
-v0.L0.E233.n0 26.300 0.100      5.000    piano      normal      fff     5.12  # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E234.n0 26.400 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E235.n0 26.500 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E236.n0 26.600 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E237.n0 26.700 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E238.n0 26.800 0.100      0.100    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E239.n0 26.900 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E240.n0 27.000 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E241.n0 27.100 0.100      0.300    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E242.n0 27.200 0.100      0.200    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E243.n0 27.300 0.100      0.100    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E244.n0 27.400 0.100      0.500    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E245.n0 27.500 0.100      0.500    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E246.n0 27.600 0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E247.n0 27.700 0.100      0.200    piano      normal      ppp     5.4  
-v0.L0.E248.n0 27.800 0.100      0.300    piano      normal      ppp     5.10 
-v0.L0.E249.n0 27.900 0.100      0.800    piano      normal      fff     5.12 
-v0.L0.E250.n0 28.000 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E251.n0 28.100 0.100      5.000    piano      normal      fff     6.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.1 did not agree between register and harmony
-v0.L0.E252.n0 28.200 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E253.n0 28.300 0.100      0.500    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E254.n0 28.400 0.100      0.200    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E255.n0 28.500 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E256.n0 28.600 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E257.n0 28.700 0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E258.n0 28.800 0.100      0.500    piano      normal      ppp     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E259.n0 28.900 0.100      0.100    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E260.n0 29.000 0.100      0.300    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E261.n0 29.100 0.100      0.200    piano      normal      fff     5.8  
-v0.L0.E262.n0 29.200 0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E263.n0 29.300 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E264.n0 29.400 0.100      0.800    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E265.n0 29.500 0.100      0.100    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E266.n0 29.600 0.100      0.300    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E267.n0 29.700 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.R268    29.800 2.000      2.000    REST       -           -       -    
-v0.L0.E268.n0 31.800 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E269.n0 31.900 0.100      5.000    piano      normal      fff     7.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.1 did not agree between register and harmony
-v0.L0.E270.n0 32.000 0.100      0.100    piano      normal      fff     5.3  
-v0.L0.E271.n0 32.100 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E272.n0 32.200 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E273.n0 32.300 0.100      0.200    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E274.n0 32.400 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E275.n0 32.500 0.100      0.800    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E276.n0 32.600 0.100      0.500    piano      normal      ppp     5.5  
-v0.L0.E277.n0 32.700 0.100      0.300    piano      normal      fff     5.8  
-v0.L0.E278.n0 32.800 0.100      0.500    piano      normal      fff     5.9  
-v0.L0.E279.n0 32.900 0.100      0.200    piano      normal      ppp     5.4  
-v0.L0.E280.n0 33.000 0.100      0.100    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E281.n0 33.100 0.100      0.100    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E282.n0 33.200 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E283.n0 33.300 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E284.n0 33.400 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E285.n0 33.500 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E286.n0 33.600 0.100      0.300    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E287.n0 33.700 0.100      5.000    piano      normal      ppp     6.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.4 did not agree between register and harmony
-v0.L0.E288.n0 33.800 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E289.n0 33.900 0.100      0.100    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E290.n0 34.000 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E291.n0 34.100 0.100      0.100    piano      normal      ppp     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E292.n0 34.200 0.100      0.100    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E293.n0 34.300 0.100      0.100    piano      normal      fff     5.8  
-v0.L0.E294.n0 34.400 0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E295.n0 34.500 0.100      0.200    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E296.n0 34.600 0.100      0.100    piano      normal      fff     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E297.n0 34.700 0.100      0.500    piano      normal      ppp     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E298.n0 34.800 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E299.n0 34.900 0.100      0.800    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E300.n0 35.000 0.100      0.500    piano      normal      ppp     5.4  
-v0.L0.E301.n0 35.100 0.100      0.200    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E302.n0 35.200 0.100      0.300    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E303.n0 35.300 0.100      0.300    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E304.n0 35.400 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E305.n0 35.500 0.100      5.000    piano      normal      fff     7.3   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.3 did not agree between register and harmony
-v0.L0.E306.n0 35.600 0.100      0.300    piano      normal      ppp     5.2  
-v0.L0.E307.n0 35.700 0.100      0.100    piano      normal      fff     5.6  
-v0.L0.E308.n0 35.800 0.100      0.100    piano      normal      ppp     5.5  
-v0.L0.E309.n0 35.900 0.100      0.100    piano      normal      fff     5.8  
-v0.L0.E310.n0 36.000 0.100      0.300    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E311.n0 36.100 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E312.n0 36.200 0.100      0.500    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E313.n0 36.300 0.100      0.100    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E314.n0 36.400 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E315.n0 36.500 0.100      0.500    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E316.n0 36.600 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E317.n0 36.700 0.100      0.200    piano      normal      ppp     5.1  
-v0.L0.E318.n0 36.800 0.100      0.200    piano      normal      fff     5.3  
-v0.L0.E319.n0 36.900 0.100      0.800    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E320.n0 37.000 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E321.n0 37.100 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E322.n0 37.200 0.100      0.100    piano      normal      fff     5.2  
-v0.L0.E323.n0 37.300 0.100      5.000    piano      normal      ppp     5.6   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E324.n0 37.400 0.100      0.800    piano      normal      ppp     5.5  
-v0.L0.E325.n0 37.500 0.100      0.500    piano      normal      fff     5.8  
-v0.L0.E326.n0 37.600 0.100      0.300    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E327.n0 37.700 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E328.n0 37.800 0.100      0.100    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E329.n0 37.900 0.100      0.100    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E330.n0 38.000 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E331.n0 38.100 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E332.n0 38.200 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E333.n0 38.300 0.100      0.500    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E334.n0 38.400 0.100      0.200    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E335.n0 38.500 0.100      0.200    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E336.n0 38.600 0.100      0.300    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E337.n0 38.700 0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E338.n0 38.800 0.100      0.100    piano      normal      ppp     5.2  
-v0.L0.E339.n0 38.900 0.100      0.100    piano      normal      fff     5.6  
-v0.L0.E340.n0 39.000 0.100      0.100    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E341.n0 39.100 0.100      5.000    piano      normal      fff     6.8   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.8 did not agree between register and harmony
-v0.L0.E342.n0 39.200 0.100      0.100    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E343.n0 39.300 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E344.n0 39.400 0.100      0.100    piano      normal      fff     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.R345    39.500 2.000      2.000    REST       -           -       -    
-v0.L0.E345.n0 41.500 0.100      0.500    piano      normal      ppp     5.12 
-v0.L0.E346.n0 41.600 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E347.n0 41.700 0.100      0.300    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E348.n0 41.800 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E349.n0 41.900 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E350.n0 42.000 0.100      0.800    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E351.n0 42.100 0.100      0.300    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E352.n0 42.200 0.100      0.200    piano      normal      fff     5.1  
-v0.L0.E353.n0 42.300 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E354.n0 42.400 0.100      0.100    piano      normal      fff     5.2  
-v0.L0.E355.n0 42.500 0.100      0.100    piano      normal      ppp     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E356.n0 42.600 0.100      0.100    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E357.n0 42.700 0.100      0.200    piano      normal      fff     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E358.n0 42.800 0.100      0.500    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E359.n0 42.900 0.100      5.000    piano      normal      fff     6.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.4 did not agree between register and harmony
-v0.L0.E360.n0 43.000 0.100      0.200    piano      normal      fff     5.10 
-v0.L0.E361.n0 43.100 0.100      0.100    piano      normal      ppp     5.12 
-v0.L0.E362.n0 43.200 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E363.n0 43.300 0.100      0.500    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E364.n0 43.400 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E365.n0 43.500 0.100      0.200    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E366.n0 43.600 0.100      0.300    piano      normal      fff     5.3  
-v0.L0.E367.n0 43.700 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E368.n0 43.800 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E369.n0 43.900 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E370.n0 44.000 0.100      0.100    piano      normal      fff     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E371.n0 44.100 0.100      0.500    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E372.n0 44.200 0.100      0.100    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E373.n0 44.300 0.100      0.800    piano      normal      fff     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E374.n0 44.400 0.100      0.100    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E375.n0 44.500 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E376.n0 44.600 0.100      0.300    piano      normal      ppp     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E377.n0 44.700 0.100      5.000    piano      normal      fff     6.12  # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.12 did not agree between register and harmony
-v0.L0.E378.n0 44.800 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E379.n0 44.900 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E380.n0 45.000 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E381.n0 45.100 0.100      0.300    piano      normal      fff     5.1  
-v0.L0.E382.n0 45.200 0.100      0.800    piano      normal      ppp     5.3  
-v0.L0.E383.n0 45.300 0.100      0.500    piano      normal      fff     5.4  
-v0.L0.E384.n0 45.400 0.100      0.200    piano      normal      ppp     5.1  
-v0.L0.E385.n0 45.500 0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E386.n0 45.600 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E387.n0 45.700 0.100      0.300    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E388.n0 45.800 0.100      0.100    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E389.n0 45.900 0.100      0.100    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E390.n0 46.000 0.100      0.100    piano      normal      ppp     5.9  
-v0.L0.E391.n0 46.100 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E392.n0 46.200 0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E393.n0 46.300 0.100      0.500    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E394.n0 46.400 0.100      0.200    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E395.n0 46.500 0.100      5.000    piano      normal      ppp     6.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.1 did not agree between register and harmony
-v0.L0.E396.n0 46.600 0.100      0.200    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E397.n0 46.700 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E398.n0 46.800 0.100      0.300    piano      normal      ppp     5.3  
-v0.L0.E399.n0 46.900 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E400.n0 47.000 0.100      0.200    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E401.n0 47.100 0.100      0.500    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E402.n0 47.200 0.100      0.800    piano      normal      ppp     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E403.n0 47.300 0.100      0.100    piano      normal      fff     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E404.n0 47.400 0.100      0.100    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E405.n0 47.500 0.100      0.100    piano      normal      fff     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E406.n0 47.600 0.100      0.100    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E407.n0 47.700 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E408.n0 47.800 0.100      0.500    piano      normal      ppp     5.10 
-v0.L0.E409.n0 47.900 0.100      0.100    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E410.n0 48.000 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E411.n0 48.100 0.100      0.300    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E412.n0 48.200 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E413.n0 48.300 0.100      5.000    piano      normal      ppp     7.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.1 did not agree between register and harmony
-v0.L0.E414.n0 48.400 0.100      0.200    piano      normal      ppp     5.3  
-v0.L0.E415.n0 48.500 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E416.n0 48.600 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E417.n0 48.700 0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E418.n0 48.800 0.100      0.300    piano      normal      ppp     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E419.n0 48.900 0.100      0.100    piano      normal      fff     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E420.n0 49.000 0.100      0.200    piano      normal      fff     5.5  
-v0.L0.E421.n0 49.100 0.100      0.100    piano      normal      ppp     5.8  
-v0.L0.E422.n0 49.200 0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E423.n0 49.300 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E424.n0 49.400 0.100      0.500    piano      normal      fff     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E425.n0 49.500 0.100      0.100    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E426.n0 49.600 0.100      0.300    piano      normal      fff     5.4  
-v0.L0.E427.n0 49.700 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E428.n0 49.800 0.100      0.500    piano      normal      fff     5.4  
-v0.L0.E429.n0 49.900 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E430.n0 50.000 0.100      0.800    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E431.n0 50.100 0.100      5.000    piano      normal      ppp     7.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.4 did not agree between register and harmony
-v0.L0.E432.n0 50.200 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E433.n0 50.300 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.R434    50.400 1.000      1.000    REST       -           -       -    
-v0.L0.E434.n0 51.400 0.100      0.500    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E435.n0 51.500 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E436.n0 51.600 0.100      0.100    piano      normal      ppp     5.5  
-v0.L0.E437.n0 51.700 0.100      0.100    piano      normal      fff     5.8  
-v0.L0.E438.n0 51.800 0.100      0.500    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E439.n0 51.900 0.100      0.300    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E440.n0 52.000 0.100      0.100    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E441.n0 52.100 0.100      0.800    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E442.n0 52.200 0.100      0.200    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E443.n0 52.300 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E444.n0 52.400 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E445.n0 52.500 0.100      0.200    piano      normal      fff     5.1  
-v0.L0.E446.n0 52.600 0.100      0.300    piano      normal      fff     5.3  
-v0.L0.E447.n0 52.700 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E448.n0 52.800 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E449.n0 52.900 0.100      5.000    piano      normal      fff     6.3   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.3 did not agree between register and harmony
-v0.L0.E450.n0 53.000 0.100      0.100    piano      normal      fff     5.2  
-v0.L0.E451.n0 53.100 0.100      0.300    piano      normal      ppp     5.6  
-v0.L0.E452.n0 53.200 0.100      0.500    piano      normal      fff     5.5  
-v0.L0.E453.n0 53.300 0.100      0.100    piano      normal      ppp     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E454.n0 53.400 0.100      0.500    piano      normal      ppp     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E455.n0 53.500 0.100      0.200    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E456.n0 53.600 0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E457.n0 53.700 0.100      0.800    piano      normal      ppp     5.12 
-v0.L0.E458.n0 53.800 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E459.n0 53.900 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E460.n0 54.000 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E461.n0 54.100 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E462.n0 54.200 0.100      0.100    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E463.n0 54.300 0.100      0.200    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E464.n0 54.400 0.100      0.300    piano      normal      fff     5.1  
-v0.L0.E465.n0 54.500 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E466.n0 54.600 0.100      0.100    piano      normal      fff     5.2  
-v0.L0.E467.n0 54.700 0.100      5.000    piano      normal      ppp     5.6   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E468.n0 54.800 0.100      0.300    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E469.n0 54.900 0.100      0.100    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E470.n0 55.000 0.100      0.100    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E471.n0 55.100 0.100      0.300    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E472.n0 55.200 0.100      0.100    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E473.n0 55.300 0.100      0.100    piano      normal      fff     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E474.n0 55.400 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E475.n0 55.500 0.100      0.500    piano      normal      fff     5.1  
-v0.L0.E476.n0 55.600 0.100      0.800    piano      normal      ppp     5.4  
-v0.L0.E477.n0 55.700 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E478.n0 55.800 0.100      0.200    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E479.n0 55.900 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E480.n0 56.000 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E481.n0 56.100 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E482.n0 56.200 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E483.n0 56.300 0.100      0.500    piano      normal      ppp     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E484.n0 56.400 0.100      0.200    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E485.n0 56.500 0.100      5.000    piano      normal      ppp     6.8   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.8 did not agree between register and harmony
-v0.L0.E486.n0 56.600 0.100      0.100    piano      normal      fff     5.9  
-v0.L0.E487.n0 56.700 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E488.n0 56.800 0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E489.n0 56.900 0.100      0.300    piano      normal      ppp     5.12 
-v0.L0.E490.n0 57.000 0.100      0.500    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E491.n0 57.100 0.100      0.500    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E492.n0 57.200 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E493.n0 57.300 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E494.n0 57.400 0.100      0.800    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E495.n0 57.500 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E496.n0 57.600 0.100      0.300    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E497.n0 57.700 0.100      0.100    piano      normal      fff     5.3  
-v0.L0.E498.n0 57.800 0.100      0.100    piano      normal      ppp     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E499.n0 57.900 0.100      0.100    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E500.n0 58.000 0.100      0.200    piano      normal      ppp     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E501.n0 58.100 0.100      0.100    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E502.n0 58.200 0.100      0.200    piano      normal      fff     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E503.n0 58.300 0.100      5.000    piano      normal      ppp     6.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.4 did not agree between register and harmony
-v0.L0.E504.n0 58.400 0.100      0.200    piano      normal      ppp     5.10 
-v0.L0.E505.n0 58.500 0.100      0.200    piano      normal      fff     5.12 
-v0.L0.E506.n0 58.600 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E507.n0 58.700 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E508.n0 58.800 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E509.n0 58.900 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E510.n0 59.000 0.100      0.100    piano      normal      fff     5.3  
-v0.L0.E511.n0 59.100 0.100      0.300    piano      normal      ppp     5.4  
-v0.L0.E512.n0 59.200 0.100      0.500    piano      normal      ppp     5.1  
-v0.L0.E513.n0 59.300 0.100      0.100    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E514.n0 59.400 0.100      0.800    piano      normal      ppp     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E515.n0 59.500 0.100      0.100    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E516.n0 59.600 0.100      0.300    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E517.n0 59.700 0.100      0.100    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E518.n0 59.800 0.100      0.100    piano      normal      ppp     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E519.n0 59.900 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E520.n0 60.000 0.100      0.500    piano      normal      fff     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E521.n0 60.100 0.100      5.000    piano      normal      ppp     7.12  # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 7.12 did not agree between register and harmony
-v0.L0.R522    60.200 1.000      1.000    REST       -           -       -    
-v0.L0.E522.n0 61.200 0.100      0.300    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E523.n0 61.300 0.100      0.800    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E524.n0 61.400 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E525.n0 61.500 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E526.n0 61.600 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E527.n0 61.700 0.100      0.500    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E528.n0 61.800 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E529.n0 61.900 0.100      0.200    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E530.n0 62.000 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E531.n0 62.100 0.100      0.100    piano      normal      ppp     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E532.n0 62.200 0.100      0.200    piano      normal      ppp     5.5  
-v0.L0.E533.n0 62.300 0.100      0.500    piano      normal      fff     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E534.n0 62.400 0.100      0.100    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E535.n0 62.500 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E536.n0 62.600 0.100      0.100    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E537.n0 62.700 0.100      0.300    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E538.n0 62.800 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E539.n0 62.900 0.100      5.000    piano      normal      ppp     6.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.1 did not agree between register and harmony
-v0.L0.E540.n0 63.000 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E541.n0 63.100 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E542.n0 63.200 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E543.n0 63.300 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E544.n0 63.400 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E545.n0 63.500 0.100      0.100    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E546.n0 63.600 0.100      0.200    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E547.n0 63.700 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E548.n0 63.800 0.100      0.300    piano      normal      ppp     5.5  
-v0.L0.E549.n0 63.900 0.100      0.200    piano      normal      fff     5.8  
-v0.L0.E550.n0 64.000 0.100      0.500    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E551.n0 64.100 0.100      0.800    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E552.n0 64.200 0.100      0.300    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E553.n0 64.300 0.100      0.500    piano      normal      fff     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E554.n0 64.400 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E555.n0 64.500 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E556.n0 64.600 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E557.n0 64.700 0.100      5.000    piano      normal      fff     6.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.1 did not agree between register and harmony
-v0.L0.E558.n0 64.800 0.100      0.100    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E559.n0 64.900 0.100      0.300    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E560.n0 65.000 0.100      0.500    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E561.n0 65.100 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E562.n0 65.200 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E563.n0 65.300 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E564.n0 65.400 0.100      0.100    piano      normal      fff     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E565.n0 65.500 0.100      0.100    piano      normal      ppp     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E566.n0 65.600 0.100      0.100    piano      normal      ppp     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E567.n0 65.700 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E568.n0 65.800 0.100      0.100    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E569.n0 65.900 0.100      0.200    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E570.n0 66.000 0.100      0.800    piano      normal      ppp     5.4  
-v0.L0.E571.n0 66.100 0.100      0.300    piano      normal      fff     5.1  
-v0.L0.E572.n0 66.200 0.100      0.500    piano      normal      ppp     5.4  
-v0.L0.E573.n0 66.300 0.100      0.100    piano      normal      fff     5.1  
-v0.L0.E574.n0 66.400 0.100      0.200    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E575.n0 66.500 0.100      5.000    piano      normal      ppp     6.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.4 did not agree between register and harmony
-v0.L0.E576.n0 66.600 0.100      0.500    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E577.n0 66.700 0.100      0.100    piano      normal      ppp     5.3  
-v0.L0.E578.n0 66.800 0.100      0.300    piano      normal      fff     5.2  
-v0.L0.E579.n0 66.900 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E580.n0 67.000 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E581.n0 67.100 0.100      0.100    piano      normal      ppp     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E582.n0 67.200 0.100      0.500    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E583.n0 67.300 0.100      0.200    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E584.n0 67.400 0.100      0.200    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E585.n0 67.500 0.100      0.100    piano      normal      fff     5.12 
-v0.L0.E586.n0 67.600 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E587.n0 67.700 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E588.n0 67.800 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E589.n0 67.900 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E590.n0 68.000 0.100      0.100    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E591.n0 68.100 0.100      0.800    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E592.n0 68.200 0.100      0.300    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E593.n0 68.300 0.100      5.000    piano      normal      ppp     5.3   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E594.n0 68.400 0.100      0.100    piano      normal      ppp     5.2  
-v0.L0.E595.n0 68.500 0.100      0.800    piano      normal      fff     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E596.n0 68.600 0.100      0.100    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E597.n0 68.700 0.100      0.100    piano      normal      fff     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E598.n0 68.800 0.100      0.300    piano      normal      fff     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E599.n0 68.900 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E600.n0 69.000 0.100      0.500    piano      normal      fff     5.10 
-v0.L0.E601.n0 69.100 0.100      0.100    piano      normal      ppp     5.12 
-v0.L0.E602.n0 69.200 0.100      0.500    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E603.n0 69.300 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E604.n0 69.400 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E605.n0 69.500 0.100      0.200    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E606.n0 69.600 0.100      0.300    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E607.n0 69.700 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E608.n0 69.800 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E609.n0 69.900 0.100      0.100    piano      normal      fff     5.3  
-v0.L0.E610.n0 70.000 0.100      0.200    piano      normal      ppp     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E611.n0 70.100 0.100      5.000    piano      normal      fff     6.6   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.6 did not agree between register and harmony
-v0.L0.E612.n0 70.200 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E613.n0 70.300 0.100      0.100    piano      normal      ppp     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E614.n0 70.400 0.100      0.500    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E615.n0 70.500 0.100      0.800    piano      normal      fff     5.4  
-v0.L0.E616.n0 70.600 0.100      0.100    piano      normal      fff     5.10 
-v0.L0.E617.n0 70.700 0.100      0.300    piano      normal      ppp     5.12 
-v0.L0.E618.n0 70.800 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E619.n0 70.900 0.100      0.500    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E620.n0 71.000 0.100      0.100    piano      normal      ppp     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E621.n0 71.100 0.100      0.100    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E622.n0 71.200 0.100      0.300    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E623.n0 71.300 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.R624    71.400 2.000      2.000    REST       -           -       -    
-v0.L0.E624.n0 73.400 0.100      0.200    piano      normal      ppp     5.1  
-v0.L0.E625.n0 73.500 0.100      0.200    piano      normal      fff     5.3  
-v0.L0.E626.n0 73.600 0.100      0.100    piano      normal      fff     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E627.n0 73.700 0.100      0.100    piano      normal      ppp     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E628.n0 73.800 0.100      0.100    piano      normal      ppp     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E629.n0 73.900 0.100      5.000    piano      normal      fff     6.8   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.8 did not agree between register and harmony
-v0.L0.E630.n0 74.000 0.100      0.500    piano      normal      fff     5.9  
-v0.L0.E631.n0 74.100 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E632.n0 74.200 0.100      0.300    piano      normal      ppp     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E633.n0 74.300 0.100      0.100    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E634.n0 74.400 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E635.n0 74.500 0.100      0.200    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E636.n0 74.600 0.100      0.200    piano      normal      fff     5.4  
-v0.L0.E637.n0 74.700 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E638.n0 74.800 0.100      0.800    piano      normal      ppp     5.3  
-v0.L0.E639.n0 74.900 0.100      0.100    piano      normal      fff     5.4  
-v0.L0.E640.n0 75.000 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E641.n0 75.100 0.100      0.500    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E642.n0 75.200 0.100      0.100    piano      normal      fff     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E643.n0 75.300 0.100      0.100    piano      normal      ppp     6.6   # IMPOSSIBLE: pitch 6.6 did not agree between register and harmony
-v0.L0.E644.n0 75.400 0.100      0.100    piano      normal      fff     6.5   # IMPOSSIBLE: pitch 6.5 did not agree between register and harmony
-v0.L0.E645.n0 75.500 0.100      0.100    piano      normal      ppp     5.8  
-v0.L0.E646.n0 75.600 0.100      0.300    piano      normal      ppp     5.9  
-v0.L0.E647.n0 75.700 0.100      5.000    piano      normal      fff     6.4   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.4 did not agree between register and harmony
-v0.L0.E648.n0 75.800 0.100      0.100    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E649.n0 75.900 0.100      0.300    piano      normal      ppp     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E650.n0 76.000 0.100      0.500    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E651.n0 76.100 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E652.n0 76.200 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E653.n0 76.300 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E654.n0 76.400 0.100      0.100    piano      normal      ppp     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E655.n0 76.500 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E656.n0 76.600 0.100      0.100    piano      normal      fff     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E657.n0 76.700 0.100      0.800    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E658.n0 76.800 0.100      0.300    piano      normal      ppp     7.2   # IMPOSSIBLE: pitch 7.2 did not agree between register and harmony
-v0.L0.E659.n0 76.900 0.100      0.100    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E660.n0 77.000 0.100      0.200    piano      normal      fff     5.5  
-v0.L0.E661.n0 77.100 0.100      0.100    piano      normal      ppp     5.8  
-v0.L0.E662.n0 77.200 0.100      0.100    piano      normal      ppp     5.9  
-v0.L0.E663.n0 77.300 0.100      0.500    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E664.n0 77.400 0.100      0.200    piano      normal      fff     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E665.n0 77.500 0.100      5.000    piano      normal      ppp     6.12  # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed), pitch 6.12 did not agree between register and harmony
-v0.L0.E666.n0 77.600 0.100      0.100    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E667.n0 77.700 0.100      0.300    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E668.n0 77.800 0.100      0.300    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E669.n0 77.900 0.100      0.100    piano      normal      ppp     5.1  
-v0.L0.E670.n0 78.000 0.100      0.500    piano      normal      fff     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E671.n0 78.100 0.100      0.200    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E672.n0 78.200 0.100      0.100    piano      normal      ppp     6.1   # IMPOSSIBLE: pitch 6.1 did not agree between register and harmony
-v0.L0.E673.n0 78.300 0.100      0.100    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E674.n0 78.400 0.100      0.100    piano      normal      fff     6.2   # IMPOSSIBLE: pitch 6.2 did not agree between register and harmony
-v0.L0.E675.n0 78.500 0.100      0.100    piano      normal      ppp     5.6  
-v0.L0.E676.n0 78.600 0.100      0.100    piano      normal      ppp     5.5  
-v0.L0.E677.n0 78.700 0.100      0.500    piano      normal      fff     6.8   # IMPOSSIBLE: pitch 6.8 did not agree between register and harmony
-v0.L0.E678.n0 78.800 0.100      0.800    piano      normal      fff     6.9   # IMPOSSIBLE: pitch 6.9 did not agree between register and harmony
-v0.L0.E679.n0 78.900 0.100      0.200    piano      normal      ppp     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E680.n0 79.000 0.100      0.100    piano      normal      ppp     7.10  # IMPOSSIBLE: pitch 7.10 did not agree between register and harmony
-v0.L0.E681.n0 79.100 0.100      0.100    piano      normal      fff     7.12  # IMPOSSIBLE: pitch 7.12 did not agree between register and harmony
-v0.L0.E682.n0 79.200 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E683.n0 79.300 0.100      5.000    piano      normal      ppp     5.1   # IMPOSSIBLE: duration 5.000 (valid: 0.100-4.000), duration 5.000 could not satisfy the entry-delay relation (no valid candidate existed)
-v0.L0.E684.n0 79.400 0.100      0.100    piano      normal      ppp     5.4  
-v0.L0.E685.n0 79.500 0.100      0.200    piano      normal      fff     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E686.n0 79.600 0.100      0.200    piano      normal      ppp     7.3   # IMPOSSIBLE: pitch 7.3 did not agree between register and harmony
-v0.L0.E687.n0 79.700 0.100      0.100    piano      normal      fff     7.4   # IMPOSSIBLE: pitch 7.4 did not agree between register and harmony
-v0.L0.E688.n0 79.800 0.100      0.100    piano      normal      ppp     7.1   # IMPOSSIBLE: pitch 7.1 did not agree between register and harmony
-v0.L0.E689.n0 79.900 0.100      0.100    piano      normal      fff     6.3   # IMPOSSIBLE: pitch 6.3 did not agree between register and harmony
-v0.L0.E690.n0 80.000 0.100      0.500    piano      normal      ppp     5.2  
-v0.L0.E691.n0 80.100 0.100      0.100    piano      normal      fff     7.6   # IMPOSSIBLE: pitch 7.6 did not agree between register and harmony
-v0.L0.E692.n0 80.200 0.100      0.300    piano      normal      fff     7.5   # IMPOSSIBLE: pitch 7.5 did not agree between register and harmony
-v0.L0.E693.n0 80.300 0.100      0.300    piano      normal      ppp     7.8   # IMPOSSIBLE: pitch 7.8 did not agree between register and harmony
-v0.L0.E694.n0 80.400 0.100      0.100    piano      normal      ppp     7.9   # IMPOSSIBLE: pitch 7.9 did not agree between register and harmony
-v0.L0.E695.n0 80.500 0.100      0.100    piano      normal      fff     6.4   # IMPOSSIBLE: pitch 6.4 did not agree between register and harmony
-v0.L0.E696.n0 80.600 0.100      0.100    piano      normal      ppp     6.10  # IMPOSSIBLE: pitch 6.10 did not agree between register and harmony
-v0.L0.E697.n0 80.700 0.100      0.100    piano      normal      fff     6.12  # IMPOSSIBLE: pitch 6.12 did not agree between register and harmony
-v0.L0.E698.n0 80.800 0.100      0.800    piano      normal      fff     5.4  
-v0.L0.E699.n0 80.900 0.100      0.500    piano      normal      ppp     5.1  
+v0.L0.E0.n0  0.000  0.400      0.100    piano      normal      f       3.9  
+v0.L0.E0.n1  0.000  0.400      0.300    piano      normal      f       3.2  
+v0.L0.E1.n0  0.400  0.400      0.200    guitar2    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E1.n1  0.400  0.400      0.100    guitar2    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E2.n0  0.800  0.400      0.300    basedrum   normal      p       3.9   # IMPOSSIBLE: pitch 3.9 did not agree between register and harmony
+v0.L0.E2.n1  0.800  0.400      0.200    guitar1    normal      p       3.2   # IMPOSSIBLE: pitch 3.2 did not agree between register and harmony
+v0.L0.E3.n0  1.200  0.400      0.200    guitar2    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E3.n1  1.200  0.400      0.300    guitar2    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E4.n0  1.600  0.500      0.100    basedrum   normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E5.n0  2.100  0.400      0.300    piano      normal      f       3.2  
+v0.L0.E6.n0  2.500  0.600      0.200    guitar1    normal      p       3.9  
+v0.L0.E7.n0  3.100  0.500      0.100    basedrum   normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E7.n1  3.100  0.500      0.300    guitar1    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E8.n0  3.600  0.400      0.200    guitar2    normal      f       3.2  
+v0.L0.R9     4.000  1.000      1.000    REST       -           -       -    
+v0.L0.E9.n0  5.000  0.500      0.100    piano      normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E10.n0 5.500  0.400      0.100    basedrum   normal      p       3.2   # IMPOSSIBLE: pitch 3.2 did not agree between register and harmony
+v0.L0.E11.n0 5.900  0.400      0.300    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E11.n1 5.900  0.400      0.200    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E12.n0 6.300  0.600      0.100    guitar1    normal      mf      3.9  
+v0.L0.E12.n1 6.300  0.600      0.300    guitar1    normal      mf      3.2  
+v0.L0.E13.n0 6.900  0.400      0.200    guitar2    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E13.n1 6.900  0.400      0.100    guitar2    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E14.n0 7.300  0.400      0.200    piano      normal      f       3.9  
+v0.L0.E14.n1 7.300  0.400      0.300    piano      normal      f       3.2  
+v0.L0.E15.n0 7.700  0.500      0.300    guitar2    normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E15.n1 7.700  0.500      0.200    basedrum   normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E16.n0 8.200  0.400      0.100    guitar1    normal      p       3.9  
+v0.L0.E16.n1 8.200  0.400      0.300    guitar1    normal      p       3.2  
+v0.L0.E17.n0 8.600  0.400      0.100    guitar2    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E17.n1 8.600  0.400      0.200    guitar1    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E18.n0 9.000  0.500      0.300    basedrum   normal      mf      3.9   # IMPOSSIBLE: pitch 3.9 did not agree between register and harmony
+v0.L0.R19    9.500  0.500      0.500    REST       -           -       -    
+v0.L0.E19.n0 10.000 0.500      0.200    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E20.n0 10.500 0.400      0.100    guitar2    normal      p       3.9  
+v0.L0.E20.n1 10.500 0.400      0.300    guitar2    normal      p       3.2  
+v0.L0.E21.n0 10.900 0.400      0.200    guitar1    normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E21.n1 10.900 0.400      0.100    guitar1    normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E22.n0 11.300 0.600      0.200    piano      normal      mf      3.9  
+v0.L0.E23.n0 11.900 0.400      0.100    basedrum   normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E24.n0 12.300 0.600      0.300    piano      normal      f       3.9  
+v0.L0.E25.n0 12.900 0.400      0.100    guitar2    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E26.n0 13.300 0.400      0.200    guitar1    normal      p       3.9  
+v0.L0.E26.n1 13.300 0.400      0.300    guitar1    normal      p       3.2  
+v0.L0.E27.n0 13.700 0.400      0.200    basedrum   normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E27.n1 13.700 0.400      0.100    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.R28    14.100 1.000      1.000    REST       -           -       -    
+v0.L0.E28.n0 15.100 0.400      0.300    guitar2    normal      p       3.9  
+v0.L0.E28.n1 15.100 0.400      0.300    guitar2    normal      p       3.2  
+v0.L0.E29.n0 15.500 0.500      0.200    guitar1    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E30.n0 16.000 0.400      0.100    basedrum   normal      mf      3.2   # IMPOSSIBLE: pitch 3.2 did not agree between register and harmony
+v0.L0.E30.n1 16.000 0.400      0.100    guitar2    normal      mf      3.9   # IMPOSSIBLE: pitch 3.9 did not agree between register and harmony
+v0.L0.E31.n0 16.400 0.500      0.200    basedrum   normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E31.n1 16.400 0.500      0.300    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E32.n0 16.900 0.400      0.300    guitar1    normal      p       3.2  
+v0.L0.E32.n1 16.900 0.400      0.100    guitar1    normal      p       3.9  
+v0.L0.E33.n0 17.300 0.400      0.200    guitar1    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E33.n1 17.300 0.400      0.300    guitar1    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E34.n0 17.700 0.500      0.100    guitar2    normal      f       3.2  
+v0.L0.E35.n0 18.200 0.400      0.200    basedrum   normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E36.n0 18.600 0.400      0.300    piano      normal      mf      3.2  
+v0.L0.E37.n0 19.000 0.400      0.100    guitar1    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E37.n1 19.000 0.400      0.200    guitar1    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E38.n0 19.400 0.600      0.100    guitar2    normal      f       3.9  
+v0.L0.E39.n0 20.000 0.500      0.200    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E40.n0 20.500 0.400      0.300    basedrum   normal      mf      3.9   # IMPOSSIBLE: pitch 3.9 did not agree between register and harmony
+v0.L0.E41.n0 20.900 0.400      0.100    guitar1    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E41.n1 20.900 0.400      0.300    guitar1    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.R42    21.300 0.500      0.500    REST       -           -       -    
+v0.L0.E42.n0 21.800 0.600      0.200    basedrum   normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E42.n1 21.800 0.600      0.300    guitar2    normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E43.n0 22.400 0.500      0.200    piano      normal      p       3.2  
+v0.L0.E43.n1 22.400 0.500      0.100    piano      normal      p       3.9  
+v0.L0.E44.n0 22.900 0.500      0.300    guitar1    normal      mf      3.2  
+v0.L0.E44.n1 22.900 0.500      0.100    guitar1    normal      mf      3.9  
+v0.L0.E45.n0 23.400 0.400      0.200    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E46.n0 23.800 0.400      0.100    basedrum   normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E47.n0 24.200 0.400      0.300    guitar2    normal      p       3.2  
+v0.L0.R48    24.600 0.500      0.500    REST       -           -       -    
+v0.L0.E48.n0 25.100 0.400      0.200    piano      normal      f       3.9  
+v0.L0.E48.n1 25.100 0.400      0.300    piano      normal      f       3.2  
+v0.L0.E49.n0 25.500 0.400      0.100    basedrum   normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E49.n1 25.500 0.400      0.200    guitar2    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E50.n0 25.900 0.600      0.300    guitar1    normal      mf      3.9  
+v0.L0.E51.n0 26.500 0.500      0.100    piano      normal      f       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E52.n0 27.000 0.400      0.200    guitar2    normal      mf      3.9  
+v0.L0.E53.n0 27.400 0.400      0.200    guitar1    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E54.n0 27.800 0.400      0.300    basedrum   normal      f       3.9   # IMPOSSIBLE: pitch 3.9 did not agree between register and harmony
+v0.L0.E54.n1 27.800 0.400      0.100    guitar1    normal      f       3.2   # IMPOSSIBLE: pitch 3.2 did not agree between register and harmony
+v0.L0.E55.n0 28.200 0.500      0.200    basedrum   normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E55.n1 28.200 0.500      0.100    guitar2    normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E56.n0 28.700 0.400      0.300    piano      normal      p       3.9  
+v0.L0.E56.n1 28.700 0.400      0.300    piano      normal      p       3.2  
+v0.L0.E57.n0 29.100 0.400      0.200    guitar2    normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E58.n0 29.500 0.400      0.100    piano      normal      f       3.2  
+v0.L0.R59    29.900 0.500      0.500    REST       -           -       -    
+v0.L0.E59.n0 30.400 0.500      0.100    basedrum   normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E60.n0 30.900 0.600      0.300    guitar1    normal      f       3.2  
+v0.L0.E61.n0 31.500 0.400      0.200    piano      normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E62.n0 31.900 0.500      0.200    guitar2    normal      mf      3.2  
+v0.L0.E63.n0 32.400 0.400      0.300    basedrum   normal      p       *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E64.n0 32.800 0.500      0.100    guitar1    normal      f       3.2  
+v0.L0.E64.n1 32.800 0.500      0.100    guitar1    normal      f       3.9  
+v0.L0.E65.n0 33.300 0.400      0.300    piano      normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+v0.L0.E65.n1 33.300 0.400      0.200    piano      normal      mf      *     # IMPOSSIBLE: pitch * did not agree between register and harmony
+# layer 1
+v0.L1.E0.n0  0.000  0.800      0.100    guitar1    normal      f       1.2  
+v0.L1.E1.n0  0.800  0.800      0.500    guitar1    normal      ppp     3.9  
+v0.L1.E2.n0  1.600  0.700      0.300    guitar1    normal      mf      1.2  
+v0.L1.E2.n1  1.600  0.700      0.800    guitar1    normal      mf      1.9  
+v0.L1.E3.n0  2.300  0.500      0.200    guitar1    normal      p       3.2  
+v0.L1.E3.n1  2.300  0.500      0.800    guitar1    normal      p       3.9  
+v0.L1.E4.n0  2.800  0.300      0.500    guitar1    normal      ff      3.2   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E4.n1  2.800  0.300      0.100    guitar1    normal      ff      3.9   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E5.n0  3.100  0.400      0.200    guitar1    normal      fff     1.2   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E5.n1  3.100  0.400      0.300    guitar1    normal      fff     1.9   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E6.n0  3.500  0.100      0.100    guitar1    normal      pp      3.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E6.n1  3.500  0.100      0.300    guitar1    normal      pp      3.9   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E7.n0  3.600  0.200      0.200    guitar1    normal      ppp     1.2  
+v0.L1.E7.n1  3.600  0.200      0.800    guitar1    normal      ppp     1.9  
+v0.L1.E8.n0  3.800  0.200      0.500    guitar1    normal      mf      3.2  
+v0.L1.E8.n1  3.800  0.200      0.300    guitar1    normal      mf      3.9  
+v0.L1.E9.n0  4.000  0.800      0.800    guitar1    normal      f       1.2  
+v0.L1.E10.n0 4.800  0.800      0.200    guitar1    normal      p       1.9  
+v0.L1.E10.n1 4.800  0.800      0.500    guitar1    normal      p       1.2  
+v0.L1.R11    5.600  0.500      0.500    REST       -           -       -    
+v0.L1.E11.n0 6.100  0.500      0.100    guitar1    normal      pp      3.9   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E11.n1 6.100  0.500      0.100    guitar1    normal      pp      3.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E12.n0 6.600  0.800      0.200    guitar1    normal      ff      3.9   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E13.n0 7.400  0.200      0.800    guitar1    normal      fff     1.2   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E14.n0 7.600  0.400      0.500    guitar1    normal      p       1.9  
+v0.L1.E15.n0 8.000  0.600      0.300    guitar1    normal      ppp     3.2  
+v0.L1.E15.n1 8.000  0.600      0.200    guitar1    normal      ppp     3.9  
+v0.L1.E16.n0 8.600  0.400      0.500    guitar1    normal      mf      3.2  
+v0.L1.E16.n1 8.600  0.400      0.100    guitar1    normal      mf      3.9  
+v0.L1.E17.n0 9.000  0.800      0.300    guitar1    normal      f       1.2  
+v0.L1.E17.n1 9.000  0.800      0.800    guitar1    normal      f       1.9  
+v0.L1.E18.n0 9.800  0.800      0.800    guitar1    normal      ff      3.2   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E18.n1 9.800  0.800      0.100    guitar1    normal      ff      3.9   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E19.n0 10.600 0.400      0.500    guitar1    normal      pp      1.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E20.n0 11.000 0.800      0.200    guitar1    normal      fff     1.9   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.R21    11.800 1.000      1.000    REST       -           -       -    
+v0.L1.E21.n0 12.800 0.800      0.300    guitar1    normal      f       3.2  
+v0.L1.E22.n0 13.600 0.400      0.200    guitar1    normal      mf      1.9  
+v0.L1.E23.n0 14.000 0.800      0.500    guitar1    normal      p       3.2  
+v0.L1.E24.n0 14.800 0.200      0.100    guitar1    normal      ppp     3.9  
+v0.L1.E24.n1 14.800 0.200      0.300    guitar1    normal      ppp     3.2  
+v0.L1.E25.n0 15.000 0.800      0.800    guitar1    normal      pp      1.9   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E25.n1 15.000 0.800      0.500    guitar1    normal      pp      1.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E26.n0 15.800 0.500      0.800    guitar1    normal      ff      1.9   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E26.n1 15.800 0.500      0.200    guitar1    normal      ff      1.2   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E27.n0 16.300 0.800      0.100    guitar1    normal      fff     3.9   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E28.n0 17.100 0.400      0.300    guitar1    normal      mf      1.2  
+v0.L1.E29.n0 17.500 0.200      0.100    guitar1    normal      f       3.9  
+v0.L1.E29.n1 17.500 0.200      0.800    guitar1    normal      f       3.2  
+v0.L1.E30.n0 17.700 0.500      0.200    guitar1    normal      ppp     1.9  
+v0.L1.E31.n0 18.200 0.800      0.500    guitar1    normal      p       3.2  
+v0.L1.R32    19.000 1.000      1.000    REST       -           -       -    
+v0.L1.E32.n0 20.000 0.200      0.300    guitar1    normal      fff     3.9   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E33.n0 20.200 0.400      0.200    guitar1    normal      pp      1.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E34.n0 20.600 0.600      0.800    guitar1    normal      ff      1.9   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E34.n1 20.600 0.600      0.300    guitar1    normal      ff      1.2   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E35.n0 21.200 0.100      0.100    guitar1    normal      p       3.9  
+v0.L1.E35.n1 21.200 0.100      0.500    guitar1    normal      p       3.2  
+v0.L1.E36.n0 21.300 0.800      0.200    guitar1    normal      f       1.9  
+v0.L1.E37.n0 22.100 0.800      0.100    guitar1    normal      ppp     3.2  
+v0.L1.E37.n1 22.100 0.800      0.500    guitar1    normal      ppp     3.9  
+v0.L1.R38    22.900 0.500      0.500    REST       -           -       -    
+v0.L1.E38.n0 23.400 0.400      0.800    guitar1    normal      mf      3.2  
+v0.L1.E38.n1 23.400 0.400      0.300    guitar1    normal      mf      3.9  
+v0.L1.E39.n0 23.800 0.800      0.500    guitar1    normal      fff     1.2   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E39.n1 23.800 0.800      0.100    guitar1    normal      fff     1.9   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E40.n0 24.600 0.300      0.200    guitar1    normal      pp      1.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E41.n0 24.900 0.800      0.300    guitar1    normal      ff      3.9   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.R42    25.700 1.000      1.000    REST       -           -       -    
+v0.L1.E42.n0 26.700 0.800      0.800    guitar1    normal      mf      3.2  
+v0.L1.E43.n0 27.500 0.800      0.500    guitar1    normal      p       1.9  
+v0.L1.E44.n0 28.300 0.800      0.800    guitar1    normal      ppp     1.2  
+v0.L1.E44.n1 28.300 0.800      0.100    guitar1    normal      ppp     1.9  
+v0.L1.E45.n0 29.100 0.700      0.200    guitar1    normal      f       3.2  
+v0.L1.E45.n1 29.100 0.700      0.300    guitar1    normal      f       3.9  
+v0.L1.E46.n0 29.800 0.400      0.500    guitar1    normal      fff     3.2   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E46.n1 29.800 0.400      0.100    guitar1    normal      fff     3.9   # IMPOSSIBLE: dynamic 'fff' (valid: f, mf, p, ppp)
+v0.L1.E47.n0 30.200 0.400      0.800    guitar1    normal      ff      1.2   # IMPOSSIBLE: dynamic 'ff' (valid: f, mf, p, ppp)
+v0.L1.E48.n0 30.600 0.400      0.300    guitar1    normal      pp      3.9   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E49.n0 31.000 0.500      0.200    guitar1    normal      f       1.2  
+v0.L1.E49.n1 31.000 0.500      0.300    guitar1    normal      f       1.9  
+v0.L1.R50    31.500 1.000      1.000    REST       -           -       -    
+v0.L1.E50.n0 32.500 0.400      0.500    guitar1    normal      ppp     1.2  
+v0.L1.E51.n0 32.900 0.800      0.100    guitar1    normal      mf      3.9  
+v0.L1.E51.n1 32.900 0.800      0.200    guitar1    normal      mf      3.2  
+v0.L1.E52.n0 33.700 0.800      0.800    guitar1    normal      p       3.9  
+v0.L1.E52.n1 33.700 0.800      0.500    guitar1    normal      p       3.2  
+v0.L1.E53.n0 34.500 0.600      0.800    guitar1    normal      pp      1.9   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)
+v0.L1.E53.n1 34.500 0.600      0.300    guitar1    normal      pp      1.2   # IMPOSSIBLE: dynamic 'pp' (valid: f, mf, p, ppp)

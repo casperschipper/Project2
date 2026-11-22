@@ -70,7 +70,8 @@ let emit_sel_events ~(ctx : Debug_log.context) ~(to_string : 'a -> string)
                  { ctx; element = to_string current; size = remaining })
         | _ -> ())
     | SGroup (GroupState { remaining = _; _ }) -> ()
-    | STendency (TendencyState { arr = _; lo; hi; _ }) ->
+    | STendency s ->
+        let lo, hi = tendency_bounds s in
         Debug_log.push (Debug_log.TendencyWindow { ctx; lo; hi })
     | SAlea _ | SSequence _ | SSeries _ | SRatio _ -> ()
 
@@ -130,16 +131,12 @@ let sel_draw_pred_tagged ?ctx ?(to_string = fun _ -> "") (p : 'a -> bool)
         let v, s' = group_draw_predicate p s in
         (v, SGroup s')
     | STendency s ->
-        (* Sample from the predicate-filtered array within the current
-           window, then advance the state to the next window position. *)
-        let (TendencyState { arr; lo; hi; _ }) = s in
-        let filtered = arr |> Array.to_list |> List.filter p |> Array.of_list in
-        let v =
-          if Array.length filtered = 0 then
-            Impossible (tendency_sample arr lo hi)
-          else Value (tendency_sample filtered lo hi)
-        in
-        let _, s' = tendency_draw s in
+        (* Sample within the current window, with the values [p] rejects
+           crossed out, then advance the state to the next window position. *)
+        let (TendencyState { arr; _ }) = s in
+        let lo, hi = tendency_bounds s in
+        let v = tendency_sample_masked p arr lo hi in
+        let s' = tendency_advance s in
         (v, STendency s')
     | SSequence s ->
         (* Sequence has no predicate mechanism; advance freely. *)
@@ -177,7 +174,8 @@ let sel_draw_n n principle arr =
 let sel_sample ?ctx ?(to_string = fun _ -> "") (state : 'a sel_state) :
     'a * 'a sel_state =
   match state with
-  | STendency (TendencyState { arr; lo; hi; _ } as s) ->
+  | STendency (TendencyState { arr; _ } as s) ->
+      let lo, hi = tendency_bounds s in
       let result = tendency_sample arr lo hi in
       (match ctx with
       | Some ctx -> emit_sel_events ~ctx ~to_string state (STendency s)
@@ -189,9 +187,7 @@ let sel_sample ?ctx ?(to_string = fun _ -> "") (state : 'a sel_state) :
    point. Other principles already advance on every [sel_sample], so this is
    a no-op for them. *)
 let sel_advance_window : 'a sel_state -> 'a sel_state = function
-  | STendency s ->
-      let _, s' = tendency_draw s in
-      STendency s'
+  | STendency s -> STendency (tendency_advance s)
   | st -> st
 
 (* Same as [sel_draw_pred], but for [Tendency] this samples within the
@@ -200,12 +196,9 @@ let sel_advance_window : 'a sel_state -> 'a sel_state = function
 let sel_sample_pred_tagged ?ctx ?(to_string = fun _ -> "") (p : 'a -> bool)
     (state : 'a sel_state) : 'a selection_result * 'a sel_state =
   match state with
-  | STendency (TendencyState { arr; lo; hi; _ } as s) ->
-      let filtered = arr |> Array.to_list |> List.filter p |> Array.of_list in
-      let v =
-        if Array.length filtered = 0 then Impossible (tendency_sample arr lo hi)
-        else Value (tendency_sample filtered lo hi)
-      in
+  | STendency (TendencyState { arr; _ } as s) ->
+      let lo, hi = tendency_bounds s in
+      let v = tendency_sample_masked p arr lo hi in
       (match ctx with
       | Some ctx -> emit_sel_events ~ctx ~to_string state (STendency s)
       | None -> ());

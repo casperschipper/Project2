@@ -310,27 +310,37 @@ let tendency_counts count (TendencyMask sections) =
     sorted;
   List.mapi (fun i f -> f + bonus_arr.(i)) floors
 
-let section_windows n (TendencySection s) : (float * float) Seq.t =
-  Seq.init n (fun i ->
-      let t = if n <= 1 then 0.0 else Float.of_int i /. Float.of_int (n - 1) in
-      let lo = lerp (s.start_min :> float) (s.end_min :> float) t in
-      let hi = lerp (s.start_max :> float) (s.end_max :> float) t in
-      if lo <= hi then (lo, hi) else (hi, lo))
+(* The [i]-th of the [n] windows a section is divided into *)
+let section_window n i (TendencySection s) =
+  let t = if n <= 1 then 0.0 else Float.of_int i /. Float.of_int (n - 1) in
+  let lo = lerp (s.start_min :> float) (s.end_min :> float) t in
+  let hi = lerp (s.start_max :> float) (s.end_max :> float) t in
+  if lo <= hi then (lo, hi) else (hi, lo)
 
-let tendency_windows count (spec : tendency_mask_spec) : (float * float) Seq.t =
+(* The window at position [pos] (0-based) of a mask spread over [count]
+   draws. A pure function of its arguments, so the state only has to
+   remember [pos], not a stream of the remaining windows. *)
+let tendency_window count (spec : tendency_mask_spec) pos : float * float =
   let (TendencyMask sections) = spec in
-  let counts = tendency_counts count spec in
-  List.map2 section_windows counts sections |> List.to_seq |> Seq.concat
+  let rec find pos = function
+    | (n, section) :: rest ->
+        if pos < n then section_window n pos section else find (pos - n) rest
+    | [] -> failwith "tendency_window: position past the end of the mask"
+  in
+  find pos (List.combine (tendency_counts count spec) sections)
 
+(* [pos] counts from 0 up to [count - 1] and then wraps back to 0, starting
+   the mask again. *)
 type 'a tendency_state =
   | TendencyState of {
       arr : 'a array;
       spec : tendency_mask_spec;
       count : int;
-      lo : float;
-      hi : float;
-      rest : (float * float) Seq.t;
+      pos : int;
     }
+
+let tendency_bounds (TendencyState { spec; count; pos; _ }) =
+  tendency_window count spec pos
 
 let tendency_sample arr lo hi =
   let l = Array.length arr in
@@ -343,27 +353,51 @@ let tendency_sample arr lo hi =
      the top (e.g. lo = hi = 1.0) maps to index [l], one past the end. *)
   arr.(min i (l - 1))
 
-let tendency_mk_state arr spec count =
-  match Seq.uncons (tendency_windows count spec) with
-  | None -> failwith "tendency_init: empty"
-  | Some ((lo, hi), rest) -> TendencyState { arr; spec; count; lo; hi; rest }
-
-let tendency_init ~count arr spec = tendency_mk_state arr spec count
-
-let tendency_draw (TendencyState { arr; spec; count; lo; hi; rest }) =
-  let value = Value (tendency_sample arr lo hi) in
-  let state' =
-    match Seq.uncons rest with
-    | Some ((lo', hi'), rest') ->
-        TendencyState { arr; spec; count; lo = lo'; hi = hi'; rest = rest' }
-    | None -> tendency_mk_state arr spec count
+(* The first and last index [tendency_sample] can land on with window
+   [lo, hi] over an array of length [l]: every index whose slot overlaps the
+   window, or just the one under it when the window has no width. *)
+let tendency_window_indices l lo hi =
+  let first = min (int_of_float (floor (lo *. float_of_int l))) (l - 1) in
+  let last =
+    if hi > lo then min (int_of_float (ceil (hi *. float_of_int l)) - 1) (l - 1)
+    else first
   in
-  (value, state')
+  (first, max first last)
+
+(* Sample from the window [lo, hi] over the whole of [arr], with the values
+   [p] rejects crossed out ([None]). They keep their place, so the window
+   never shifts onto other values - they just can't be picked. Draws again
+   until it lands on an allowed value, so the allowed values keep the same
+   chances relative to each other as without the mask (and with nothing
+   crossed out, this is exactly [tendency_sample]). If no allowed value is
+   inside the window, the window's own value is returned as [Impossible]. *)
+let tendency_sample_masked p arr lo hi =
+  let masked = Array.map (fun v -> if p v then Some v else None) arr in
+  let first, last = tendency_window_indices (Array.length arr) lo hi in
+  if not (Array.exists Option.is_some (Array.sub masked first (last - first + 1)))
+  then Impossible (tendency_sample arr lo hi)
+  else
+    let rec draw () =
+      match tendency_sample masked lo hi with
+      | Some v -> Value v
+      | None -> draw ()
+    in
+    draw ()
+
+let tendency_init ~count arr spec =
+  let (TendencyMask sections) = spec in
+  if count <= 0 || sections = [] then failwith "tendency_init: empty"
+  else TendencyState { arr; spec; count; pos = 0 }
+
+(* Move on to the next window, starting the mask again after the last one *)
+let tendency_advance (TendencyState s) =
+  TendencyState { s with pos = (if s.pos + 1 >= s.count then 0 else s.pos + 1) }
+
+let tendency_draw (TendencyState { arr; _ } as state) =
+  let lo, hi = tendency_bounds state in
+  (Value (tendency_sample arr lo hi), tendency_advance state)
 
 (* Sample from the current window without advancing the mask position *)
-let tendency_peek (TendencyState { arr; lo; hi; _ }) = tendency_sample arr lo hi
-
-let tendency_draw_predicate p (TendencyState { arr; spec; count; _ }) =
-  tendency_mk_state
-    (arr |> Array.to_list |> List.filter p |> Array.of_list)
-    spec count
+let tendency_peek (TendencyState { arr; _ } as state) =
+  let lo, hi = tendency_bounds state in
+  tendency_sample arr lo hi
