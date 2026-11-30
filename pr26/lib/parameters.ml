@@ -86,9 +86,7 @@ type problem =
   | InvalidRestRange of rest_range_reason
 
 (* The hierarchy must be a permutation of [all_hierarchy_elems]: every
-   parameter controls exactly one resolution step, so a missing one would
-   leave that parameter unresolved (see e.g. [notes_of_proto]'s [assert
-   false] in score_generation.ml), and a repeated one is meaningless. *)
+   parameter should occur at least once and no element should be repeated *)
 let mk_hierarchy (lst : hierarchy_elem list) =
   let deduped = List.sort_uniq compare lst in
   if List.length deduped <> List.length lst then Error DuplicateHierarchy

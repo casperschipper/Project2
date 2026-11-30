@@ -255,6 +255,7 @@ type continuing_state = {
 }
 
 let advance_all_windows states =
+  (* just note: this only applies changes to the tendency mask boundaries *)
   {
     states with
     instr_state = sel_advance_window states.instr_state;
@@ -371,22 +372,26 @@ let duration_range_ok (AllowedDurations { min; max }) (Duration d) =
    question is posed for each duration and instrument"). *)
 let row_value_is_percussion = function RowPercussion -> true | Tone _ -> false
 
-(* Under ROW/INTERVAL, [Ins] always precedes [Har], so [proto.harmony] is
-   always [None] here and this is a dead branch - it only becomes live for
-   CHORD, where harmony is seeded into every sub-pick's [start] proto
-   *before* its own fold (and hence [Ins]) runs (see
-   [resolve_layer_chord_density]). Mirrors [reg_pred_from]'s existing
-   [harmony_pred] exactly. *)
-(* Every [*_pred_from] below returns [(pred, restricted_by)]: the predicate
-   itself, plus the short list of reasons it's non-trivial - derived from the
-   very same checks the predicate applies, rather than re-inspecting [proto]
-   independently, so the two can't drift apart (see
-   "manuals and notes/debug_output.md"'s "restricted by instrument x" /
-   "restricted by duration"). [restricted_by] is cheap to always compute (a
-   handful of list operations, negligible next to the array/list work these
-   functions already do unconditionally) so callers that don't care (when
-   [Debug_log.enabled] is [false]) can simply ignore it. *)
+(* The [*_pred_from] functions below decide which values are allowed when
+   picking one parameter of an entry (instrument, performance, dynamic,
+   duration, ...): only values that fit what was already picked for that entry.
+
+   Each returns [(pred, restricted_by)]: the predicate itself, plus the short
+   list of reasons it's non-trivial - derived from the very same checks the
+   predicate applies, rather than re-inspecting [proto] independently, so the
+   two can't drift apart (see "manuals and notes/debug_output.md"'s
+   "restricted by instrument x" / "restricted by duration"). [restricted_by]
+   is cheap to always compute (a handful of list operations, negligible next
+   to the array/list work these functions already do unconditionally) so
+   callers that don't care (when [Debug_log.enabled] is [false]) can simply
+   ignore it. *)
 let ins_pred_from proto =
+  (* Under ROW/INTERVAL, [Ins] always precedes [Har], so [proto.harmony] is
+     always [None] here and this is a dead branch - it only becomes live for
+     CHORD, where harmony is seeded into every sub-pick's [start] proto
+     *before* its own fold (and hence [Ins]) runs (see
+     [resolve_layer_chord_density]). Mirrors [reg_pred_from]'s existing
+     [harmony_pred] exactly. *)
   let from_harmony (Instrument { pitchrange; _ }) =
     let is_percussion = pitchrange = PercussionPitchRange in
     match proto.harmony with
@@ -1064,8 +1069,8 @@ let resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy
    (autonomous and chord density - instrument density needs none of this,
    see [resolve_layer_instrument_density] above).
 
-   A parameter set to per-chord is drawn once for the whole chord and
-   copied to every note in it, rather than drawn separately per note. The
+   A parameter set to per-chord is drawn once for the whole entry/chord and
+   copied to every note in it. The
    plan below turns the composer's own ordered [hierarchy] into a recipe
    that says, for every element in turn, whether it's decided once for the
    whole entry or once per instrument - so that "before or after Ins"
