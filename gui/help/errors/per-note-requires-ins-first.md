@@ -8,7 +8,7 @@ Duration, dynamics and mode of performance can each be resolved in two ways. *Pe
 
 Per note therefore needs to know how many notes there are, and that count is the chord size of the instrument playing the entry point. Until the instrument has been selected there is no chord size, and so no notes to distribute values across. A per-note parameter placed before Instrument would be asked to produce one value per note at a moment when the number of notes does not yet exist.
 
-Per chord has no such requirement, because it produces a single value for the entry point regardless of how many tones eventually occupy it, which is why the ordering constraint appears only when you switch a parameter to per note.
+Per chord has no such requirement, because it produces a single value for the entry point regardless of how many tones eventually occupy it, which is why the ordering constraint appears only when you switch a parameter to per note. (With autonomous or chord density, per chord has the opposite requirement: it must come *before* Instrument, see [per-chord parameters](per-chord-requires-before-ins).)
 
 ## How to fix it
 

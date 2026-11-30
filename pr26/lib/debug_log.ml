@@ -27,8 +27,8 @@ type note_id = { of_entry : entry_id; note : int }
 
 (* Bootstrapping value only: [Score_generation.notes_of_proto] builds a
    [note] before its owning [entry]'s id is known (a chord's notes come from
-   several concatenated sub-picks, so the note's final within-chord index
-   isn't known until they're all joined together). [entry_of_group]
+   several concatenated instrument picks, so the note's final within-chord
+   index isn't known until they're all joined together). [entry_of_group]
    immediately overwrites this with the real id once that position is known
    - it is never observed anywhere else. *)
 let placeholder_note_id : note_id =
@@ -61,7 +61,7 @@ type event =
   | TendencyWindow of { ctx : context; lo : float; hi : float }
   | Restriction of { ctx : context; restricted_by : string list }
   (* Per layer, per parameter - fires once, before that layer's first entry
-     is resolved (see [Score_generation.resolve_layer_groups]'s
+     is resolved (see [Score_generation.resolve_layer]'s
      [continue_or_restart] calls), not tied to any one entry. *)
   | Continuation of { variant : int; layer : int; param : param; continued : bool }
   | VariantTendencyReset of { variant : int; param : param }

@@ -1026,6 +1026,31 @@ export function validateProject(p: Project): Diagnostic[] {
       ),
     );
   }
+  // With autonomous or chord density one chord is played by several
+  // instruments, so a per-chord value is chosen once for the whole chord,
+  // before any instrument, and then limits which instruments can join.
+  if (p.density.kind !== "instrument-density") {
+    const perChord = [
+      { on: p.performanceMode === "per-chord", elem: "Per", name: "performance", loc: [key("performance"), key("mode")] },
+      { on: p.dynamicsMode === "per-chord", elem: "Dyn", name: "dynamics", loc: [key("dynamics"), key("mode")] },
+      { on: durMode === "per-chord", elem: "Dur", name: "duration", loc: [key("duration"), key("relation")] },
+      { on: p.registerMode === "per-chord", elem: "Reg", name: "register", loc: [key("register"), key("mode")] },
+    ];
+    for (const c of perChord) {
+      if (c.on && posOf(c.elem) > insPos) {
+        out.push(
+          diag(
+            "per-chord-requires-before-ins",
+            "error",
+            c.loc,
+            `${c.name} is set per chord, and with ${p.density.kind} one chord is played by ` +
+              `several instruments - so ${c.name} is chosen for the whole chord before any ` +
+              "instrument, and must come before Instrument in the hierarchy",
+          ),
+        );
+      }
+    }
+  }
   if (p.durationRelation.kind === "shorter-than-entry" && posOf("Ent") > posOf("Dur")) {
     out.push(
       diag(

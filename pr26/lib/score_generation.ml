@@ -46,10 +46,8 @@ type entry = {
   dynamic : Dynamic.t option;
   duration : duration option;
   pitch : pitch option;
-  (* 
-      [true] iff this is a REST (EMR-3 7.4), spliced in by
-     [insert_rests_entries]/[insert_rests_common_harmony_layer] - never a
-     genuinely resolved entry (those always have [notes <> []]). Every
+  (* [true] iff this is a REST (EMR-3 7.4), spliced in by [insert_rests] -
+     never a genuinely resolved entry (those always have [notes <> []]). Every
      other field mirrors an empty/silent event: [notes = []],
      [duration = Some (Duration <rest length>)], everything else [None]. *)
   is_rest : bool;
@@ -89,6 +87,14 @@ type 'a note_value = Shared of 'a | PerNote of 'a list
 
 let value_at note_values i =
   match note_values with Shared v -> v | PerNote vs -> List.nth vs i
+
+let values_of = function Shared v -> [ v ] | PerNote vs -> vs
+
+(* [true] when nothing has been chosen yet, or every chosen value passes
+   [ok]. *)
+let all_satisfy ok = function
+  | None -> true
+  | Some note_values -> List.for_all ok (values_of note_values)
 
 (* 
   A "proto" is a note being build up parameter by parameter.
@@ -157,10 +163,6 @@ let empty_proto =
     harmony_matrix_ok = None;
   }
 
-(* States threaded through the hierarchy fold — one per parameter hierarchy
-   controls. [instr_arr] is kept here so a step can constrain itself to
-   values achievable by at least one instrument in this group, even before
-   [Ins] has run. *)
 (* Running phase for HARMONY's INTERVAL principle (EMR-3 8.2, entries
    21-24) - the second "row principle" alongside ROW's [row_value Seq.t].
    The chain runs on *intervals*, not tones, so what's needed between draws
@@ -210,15 +212,10 @@ type har_state_t =
            transposition intervals *)
     }
 
-(* Threaded across every layer (and, once built, every variant - see
-   [build_score]) rather than rebuilt fresh each time: EMR-3 6.2/8.2 are
+(* The state of every selection principle, threaded across every layer and
+   every variant of a run rather than rebuilt each time: EMR-3 6.2/8.2 are
    explicit that a selection cycle "passes over the layers and can only
    make a fresh start with a new variant group". *)
-
-(* 
-  In a single run, the state of the selection principles is threaded through between 
-  several layers of variants.
-*)
 type continuing_state = {
   instr_state : instrument sel_state;
   ed_state : entrydelay sel_state;
@@ -231,15 +228,16 @@ type continuing_state = {
      Tendency draw - see [row_stream] and [interval_next]. *)
   har_state : har_state_t;
   (* REST (EMR-3 7.4): unlike every field above, never threaded through
-     [advance_all_windows] or [resolve_layer_groups]'s fold - REST never
-     enters the hierarchy at all (see [rest_mode]), so it is only ever
-     read/written directly by [insert_rests_entries]/
-     [insert_rests_common_harmony_layer]. Each of those calls [sel_draw]
-     once per rest placed, which already advances a [Tendency] window per
-     draw (appropriate for a one-shot-per-rest value) - the same reason
-     [har_state] needs no [advance_all_windows] entry either. *)
+     [advance_all_windows] or [resolve_layer] - REST never enters the
+     hierarchy at all (see [rest_mode]), so it is only ever read/written by
+     [insert_rests]. That calls [sel_draw] once per rest placed, which
+     already advances a [Tendency] window per draw (appropriate for a
+     one-shot-per-rest value) - the same reason [har_state] needs no
+     [advance_all_windows] entry either. *)
   rest_state : duration sel_state;
   rest_last_arr : duration element array;
+  (* This layer's instruments, so a parameter resolved before [Ins] can be
+     limited to values at least one of them can play. *)
   instr_arr : instrument array;
   (* The array each state above was most recently built against. Compared
      against the next layer's own array by [continue_or_restart]: EMR-3
@@ -276,10 +274,6 @@ let advance_all_windows states =
 let continue_or_restart ~principle ~n ~last_arr ~arr state =
   if last_arr = arr then state else sel_init principle n arr
 
-(* The starting point before the very first layer of a run: every array
-   below is empty, which no real (already-validated, non-empty) parameter
-   array can ever equal - so [continue_or_restart] always takes the fresh
-   branch for layer 0, exactly as if there were no prior state at all. *)
 let initial_har_state ~tr (harmony : harmony_principle) : har_state_t =
   match harmony with
   | HarmRow { row; transposition } -> HarRow (row_stream ~tr ~transposition row)
@@ -303,6 +297,10 @@ let initial_har_state ~tr (harmony : harmony_principle) : har_state_t =
           trans_intervals = chord_transposition_intervals ~tr transposition;
         }
 
+(* The starting point before the very first layer of a run: every array
+   below is empty, which no real (already-validated, non-empty) parameter
+   array can ever equal - so [continue_or_restart] always takes the fresh
+   branch for layer 0, exactly as if there were no prior state at all. *)
 let initial_continuing_state ~tr (harmony : harmony_principle) :
     continuing_state =
   {
@@ -324,16 +322,13 @@ let initial_continuing_state ~tr (harmony : harmony_principle) :
     reg_last_arr = [||];
   }
 
-(* Resolve one chord-wide-or-per-note parameter at its hierarchy position:
-   [PerChord] draws once and shares it across every note; [PerNote] draws
-   independently once per note. [n_notes] must already be known (an
-   instrument, and hence chordsize, is required to precede any per-note
-   parameter - enforced at formula-load time by
-   [Structure_formula.mk_structure_formula]'s per-note-ordering check). *)
-(* Same as [resolve_note_param], but also reports, per note, whether its
-   value actually satisfied [pred] (vs. being an [Impossible] fallback) - so
-   a caller that cares (duration, re: the entry-delay relation) can flag it,
-   while one that doesn't (performance, dynamics) just ignores the flags. *)
+(* Resolves one per-chord-or-per-note parameter: [PerChord] draws once and
+   shares it across every note; [PerNote] draws independently once per note.
+   [n_notes] must already be known for [PerNote] (validation requires Ins
+   before any per-note parameter). Also reports, per note, whether its value
+   actually satisfied [pred] (vs. being an [Impossible] fallback) - so a
+   caller that cares (duration, register) can flag it, while one that
+   doesn't (performance, dynamics) uses [resolve_note_param]. *)
 let resolve_note_param_tagged ?ctx ?to_string mode n_notes pred state =
   match mode with
   | PerChord ->
@@ -362,14 +357,6 @@ let resolve_note_param ?ctx ?to_string mode n_notes pred state =
 let duration_range_ok (AllowedDurations { min; max }) (Duration d) =
   min <= d && d <= max
 
-(* [Ins]'s predicate: an instrument must be compatible with whatever of
-   performance/dynamic/duration has already been resolved for this entry (if
-   any) - the same "constrain on what's already chosen" idea used
-   symmetrically by [Per]/[Dyn]/[Dur] below when [Ins] hasn't run yet. For a
-   per-note value, *every* note's value must fit the instrument (EMR-3
-   7.3: "if the durations in the chord are equal, instruments can only be
-   selected which can play the selected duration; if not the same, this
-   question is posed for each duration and instrument"). *)
 let row_value_is_percussion = function RowPercussion -> true | Tone _ -> false
 
 (* The [*_pred_from] functions below decide which values are allowed when
@@ -381,58 +368,46 @@ let row_value_is_percussion = function RowPercussion -> true | Tone _ -> false
    predicate applies, rather than re-inspecting [proto] independently, so the
    two can't drift apart (see "manuals and notes/debug_output.md"'s
    "restricted by instrument x" / "restricted by duration"). [restricted_by]
-   is cheap to always compute (a handful of list operations, negligible next
-   to the array/list work these functions already do unconditionally) so
-   callers that don't care (when [Debug_log.enabled] is [false]) can simply
-   ignore it. *)
+   is cheap to always compute, so callers that don't care (when
+   [Debug_log.enabled] is [false]) can simply ignore it. *)
+
+(* [Ins]'s predicate: an instrument must be able to play whatever has already
+   been resolved for this entry. For a per-note value, *every* note's value
+   must fit the instrument (EMR-3 7.3: "if the durations in the chord are
+   equal, instruments can only be selected which can play the selected
+   duration; if not the same, this question is posed for each duration and
+   instrument"). Harmony is only known before [Ins] under CHORD, where it is
+   seeded as a percussion/pitched marker (see [resolve_layer_chord_density]). *)
 let ins_pred_from proto =
-  (* Under ROW/INTERVAL, [Ins] always precedes [Har], so [proto.harmony] is
-     always [None] here and this is a dead branch - it only becomes live for
-     CHORD, where harmony is seeded into every sub-pick's [start] proto
-     *before* its own fold (and hence [Ins]) runs (see
-     [resolve_layer_chord_density]). Mirrors [reg_pred_from]'s existing
-     [harmony_pred] exactly. *)
-  let from_harmony (Instrument { pitchrange; _ }) =
-    let is_percussion = pitchrange = PercussionPitchRange in
-    match proto.harmony with
-    | None -> true
-    | Some (Shared h) -> is_percussion = row_value_is_percussion h
-    | Some (PerNote hs) ->
-        List.for_all (fun h -> is_percussion = row_value_is_percussion h) hs
-  in
-  let from_perf (Instrument { performance = modes; _ }) =
-    match proto.performance with
-    | None -> true
-    | Some (Shared p) -> Performance_modes.mem p modes
-    | Some (PerNote ps) ->
-        List.for_all (fun p -> Performance_modes.mem p modes) ps
-  in
-  let from_dyn (Instrument { dynamics = modes; _ }) =
-    match proto.dynamic with
-    | None -> true
-    | Some (Shared d) -> Dynamic_modes.mem d modes
-    | Some (PerNote ds) -> List.for_all (fun d -> Dynamic_modes.mem d modes) ds
-  in
-  let from_dur (Instrument { durations; _ }) =
-    match proto.duration with
-    | None -> true
-    | Some (Shared d) -> duration_range_ok durations d
-    | Some (PerNote ds) -> List.for_all (duration_range_ok durations) ds
-  in
-  let from_reg (Instrument { pitchrange; _ }) =
-    match proto.register with
-    | None -> true
-    | Some (Shared r) -> register_compatible_with_pitch_range pitchrange r
-    | Some (PerNote rs) ->
-        List.for_all (register_compatible_with_pitch_range pitchrange) rs
-  in
   let checks =
     [
-      ("performance", proto.performance <> None, from_perf);
-      ("dynamic", proto.dynamic <> None, from_dyn);
-      ("duration", proto.duration <> None, from_dur);
-      ("register", proto.register <> None, from_reg);
-      ("harmony", proto.harmony <> None, from_harmony);
+      ( "performance",
+        proto.performance <> None,
+        fun (Instrument i) ->
+          all_satisfy
+            (fun p -> Performance_modes.mem p i.performance)
+            proto.performance );
+      ( "dynamic",
+        proto.dynamic <> None,
+        fun (Instrument i) ->
+          all_satisfy (fun d -> Dynamic_modes.mem d i.dynamics) proto.dynamic );
+      ( "duration",
+        proto.duration <> None,
+        fun (Instrument i) ->
+          all_satisfy (duration_range_ok i.durations) proto.duration );
+      ( "register",
+        proto.register <> None,
+        fun (Instrument i) ->
+          all_satisfy
+            (register_compatible_with_pitch_range i.pitchrange)
+            proto.register );
+      ( "harmony",
+        proto.harmony <> None,
+        fun (Instrument i) ->
+          let is_percussion = i.pitchrange = PercussionPitchRange in
+          all_satisfy
+            (fun h -> is_percussion = row_value_is_percussion h)
+            proto.harmony );
     ]
   in
   let pred i = List.for_all (fun (_, _, f) -> f i) checks in
@@ -493,16 +468,22 @@ let duration_note_mode = function
 
 (* Entry delay's own conditioning: unconstrained, unless DUR-ENTRY requires
    it to follow duration (which must then already be known). *)
+let max_duration_of proto =
+  match proto.duration with
+  | Some ds ->
+      values_of ds
+      |> List.fold_left (fun acc (Duration d) -> Float.max acc d) 0.0
+  | None -> 0.0
+
+let longest_duration protos =
+  List.fold_left (fun acc p -> Float.max acc (max_duration_of p)) 0.0 protos
+
 let ed_pred_from proto dur_relation =
   let pred =
-    match (dur_relation, proto.duration) with
-    | DurShorterThanEntry _, Some (Shared (Duration d)) ->
-        fun (Entrydelay ed) -> ed >= d
-    | DurShorterThanEntry _, Some (PerNote ds) ->
-        let max_d =
-          ds |> List.map (fun (Duration d) -> d) |> List.fold_left Float.max 0.0
-        in
-        fun (Entrydelay ed) -> ed >= max_d
+    match dur_relation with
+    | DurShorterThanEntry _ when proto.duration <> None ->
+        let longest = max_duration_of proto in
+        fun (Entrydelay ed) -> ed >= longest
     | _ -> Fun.const true
   in
   let restricted_by =
@@ -537,16 +518,10 @@ let reg_pred_from ~instr_arr proto =
               register_compatible_with_pitch_range pitchrange r)
             instr_arr
   in
-  let harmony_pred =
-    match proto.harmony with
-    | None -> Fun.const true
-    | Some (Shared h) ->
-        fun r -> register_is_percussion r = row_value_is_percussion h
-    | Some (PerNote hs) ->
-        fun r ->
-          List.for_all
-            (fun h -> register_is_percussion r = row_value_is_percussion h)
-            hs
+  let harmony_pred r =
+    all_satisfy
+      (fun h -> register_is_percussion r = row_value_is_percussion h)
+      proto.harmony
   in
   let restricted_by =
     (if proto.instrument = None then [] else [ "instrument" ])
@@ -560,16 +535,10 @@ let reg_pred_from ~instr_arr proto =
    direct dependence on [Ins]: relative pitch doesn't depend on which
    instrument plays it, only REGISTER mediates that (EMR-3 §7.1). *)
 let har_pred_from proto =
-  let pred =
-    match proto.register with
-    | None -> Fun.const true
-    | Some (Shared r) ->
-        fun h -> row_value_is_percussion h = register_is_percussion r
-    | Some (PerNote rs) ->
-        fun h ->
-          List.for_all
-            (fun r -> row_value_is_percussion h = register_is_percussion r)
-            rs
+  let pred h =
+    all_satisfy
+      (fun r -> row_value_is_percussion h = register_is_percussion r)
+      proto.register
   in
   let restricted_by = if proto.register = None then [] else [ "register" ] in
   (pred, restricted_by)
@@ -714,40 +683,11 @@ let chord_next ?ctx (state : har_state_t) : chord * har_state_t =
           } )
   | HarRow _ | HarInterval _ -> assert false
 
-(* One hierarchy element's worth of work for one entry. This is the single
-   place that knows how [Ins]/[Ent]/[Dur]/[Per]/[Dyn] each condition on, or
-   get conditioned by, one another - both density modes below just fold this
-   over the composer's [hierarchy] list once per entry. *)
-(* [max_notes], when given, caps how many notes [Ins] may claim for this
-   sub-pick - the remaining density budget still needed to fill the current
-   chord (EMR-3 8.16: "the chord size of the instrument last selected is
-   reduced if necessary to the remaining number of tones"). Passed by
-   [fill_subpicks] (both density modes that score a chord from several
-   sub-picks); [None] everywhere else (a single, ungrouped entry under
-   [InstrumentDensity] has no target to cap against - its own chordsize
-   simply *is* the note count).
-
-   This must happen here, at the point [nr_of_notes] is first decided -
-   rather than trimming it back down afterward, once the group's total is
-   known - because every per-note field below (Reg/Har/Per/Dyn/Dur, whichever
-   of them are still in this fold) draws exactly [nr_of_notes] independent
-   values right here, in this same pass. Trimming only the *count* afterward
-   still leaves those extra values already drawn: harmless for a value with
-   no memory (Alea, Ratio), but for anything with continuity across draws -
-   most of all HARMONY's row/matrix, an explicitly composer-designed
-   sequence - the discarded extra draws still advanced the underlying state,
-   so the *next* entry silently continues from wherever the wasted draws left
-   off instead of from the one note actually kept. Capping at the source
-   means never drawing more than will be used, so nothing is ever silently
-   discarded and no state ever advances further than what's visible in the
-   score. *)
-(* [Har]'s own resolution step, extracted as a standalone function so it can
-   be reused both from [resolve_step]'s [Har] case (unchanged) and from the
-   merged, cross-layer pass union = common-harmony (EMR-3 6.2's "s=1")
-   requires - see [resolve_common_harmony_merged]. Reads/writes only
-   [states.har_state] and [proto.register]/[proto.nr_of_notes]; no other
-   hierarchy element's state and no layer-identity dependency of any kind,
-   so lifting it out here is pure code motion, not a behavior change. *)
+(* [Har]'s resolution step. A standalone function (rather than inline in
+   [resolve_step]) because union = common-harmony (EMR-3 6.2's "s=1") also
+   runs it on its own, in one pass across all layers - see
+   [resolve_common_harmony_merged]. Reads/writes only [states.har_state] and
+   [proto.register]/[proto.nr_of_notes]. *)
 let resolve_harmony (states : continuing_state) (proto : proto) :
     continuing_state * proto =
   (* EMR-3 fig 7-6: "if REGISTER precedes HARMONY, a 0-pitch is selected
@@ -759,10 +699,7 @@ let resolve_harmony (states : continuing_state) (proto : proto) :
      only conditioning is the symmetric check in [har_pred_from], for
      when [Reg] hasn't run yet but did contain a percussion pick. *)
   let forced_percussion =
-    match proto.register with
-    | Some (Shared PercussionRegister) -> true
-    | Some (PerNote rs) -> List.for_all register_is_percussion rs
-    | _ -> false
+    proto.register <> None && all_satisfy register_is_percussion proto.register
   in
   if forced_percussion then
     let n = Option.value proto.nr_of_notes ~default:1 in
@@ -864,10 +801,9 @@ let resolve_harmony (states : continuing_state) (proto : proto) :
             harmony_matrix_ok = Some matrix_oks;
           } )
     | HarChord _ ->
-        (* Unreachable: [Har] never appears in [subpick_hierarchy] under
-           CHORD (see [resolve_layer_chord_density]) - its value is
-           always a whole-group fact, seeded into every sub-pick before
-           its own fold runs, never drawn inside [resolve_step] itself. *)
+        (* Unreachable: under CHORD, [Har] is never resolved per instrument
+           pick - the drawn chord decides it (see [chord_recipe] and
+           [resolve_layer_chord_density]). *)
         assert false
 
 let instrument_to_string (Instrument { instrument = InstrumentName n; _ }) = n
@@ -890,21 +826,46 @@ let emit_restriction ~(ctx : Debug_log.context) restricted_by =
   if restricted_by <> [] then
     Debug_log.emit (fun () -> Debug_log.Restriction { ctx; restricted_by })
 
-let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
-    ~reg_mode ?max_notes ?(used = []) (states, proto) elem =
+(* The four settings that decide, per parameter, whether one value is shared
+   by the whole chord or drawn per note - and, for duration, how it relates
+   to the entry delay. Bundled because almost every function below needs all
+   four. *)
+type modes = {
+  perf_mode : note_mode;
+  dyn_mode : note_mode;
+  dur_relation : duration_mode;
+  reg_mode : note_mode;
+}
+
+(* One hierarchy element's worth of work: resolves [elem] for [proto],
+   restricted by whatever [proto] already holds. This is the single place
+   that knows how the parameters condition one another. It is used both for
+   an instrument's own notes and, with no instrument chosen yet, for the
+   values a whole chord shares (see [draw_shared_values]).
+
+   [max_notes], when given, caps how many notes [Ins] may claim: the number
+   of notes still missing from the chord being filled (EMR-3 8.16: "the
+   chord size of the instrument last selected is reduced if necessary to the
+   remaining number of tones"). The cap must be applied here, where
+   [nr_of_notes] is decided, because every per-note parameter after [Ins]
+   draws exactly [nr_of_notes] values. Trimming afterwards would leave extra
+   draws that silently advanced stateful principles, such as a HARMONY row.
+
+   [used] is every instrument already picked for the same chord. *)
+let resolve_step ~(ctx : Debug_log.context) ~modes ?max_notes ?(used = [])
+    (states, proto) elem =
   match elem with
   | Ins ->
       let ctx = { ctx with Debug_log.param = PIns } in
       let pred, restricted_by = ins_pred_from proto in
       emit_restriction ~ctx restricted_by;
-      (* [used] is every instrument already picked earlier in the same chord
-         (empty outside a multi-sub-pick group). Prefer one not in [used] -
-         if at least one otherwise-compatible instrument is still unused,
-         draw only from those, so a repeat never happens just because the
-         ensemble happened to land on it again by chance. Only when every
-         compatible instrument is already used do we fall back to drawing
-         from all of them and flag the pick as [instrument_repeated] - EMR-3
-         8.16's actual "not enough instruments" case. *)
+      (* Prefer an instrument not in [used]: if at least one otherwise
+         compatible instrument is still unused, draw only from those, so a
+         repeat never happens just because the ensemble happened to land on
+         it again. Only when every compatible instrument is already used do
+         we draw from all of them and flag the pick as
+         [instrument_repeated] - EMR-3 8.16's "not enough instruments"
+         case. *)
       let has_unused =
         Array.exists (fun i -> pred i && not (List.mem i used)) states.instr_arr
       in
@@ -928,7 +889,7 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
         } )
   | Ent -> (
       let ctx = { ctx with Debug_log.param = PEnt } in
-      match (dur_relation, proto.duration) with
+      match (modes.dur_relation, proto.duration) with
       | DurEqualsEntry, Some (Shared (Duration d)) ->
           (states, { proto with entrydelay = Some (Entrydelay d) })
       | DurEqualsEntry, None ->
@@ -938,7 +899,7 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
              and clamping afterwards, which would silently break the
              "duration = entry delay" invariant this mode promises. *)
           let dur_pred, restricted_by =
-            dur_pred_from ~instr_arr:states.instr_arr proto dur_relation
+            dur_pred_from ~instr_arr:states.instr_arr proto modes.dur_relation
           in
           emit_restriction ~ctx restricted_by;
           let pred (Entrydelay ed) = dur_pred (Duration ed) in
@@ -946,15 +907,14 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
             sel_sample_pred_tagged ~ctx ~to_string:entrydelay_to_string pred
               states.ed_state
           in
-          let ok = result_ok v in
           ( { states with ed_state = ed_state' },
             {
               proto with
               entrydelay = Some (get_value v);
-              duration_ok = Some (Shared ok);
+              duration_ok = Some (Shared (result_ok v));
             } )
       | _ ->
-          let pred, restricted_by = ed_pred_from proto dur_relation in
+          let pred, restricted_by = ed_pred_from proto modes.dur_relation in
           emit_restriction ~ctx restricted_by;
           let v, ed_state' =
             sel_sample_pred ~ctx ~to_string:entrydelay_to_string pred
@@ -964,7 +924,7 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
             { proto with entrydelay = Some v } ))
   | Dur -> (
       let ctx = { ctx with Debug_log.param = PDur } in
-      match (dur_relation, proto.entrydelay) with
+      match (modes.dur_relation, proto.entrydelay) with
       | DurEqualsEntry, Some (Entrydelay ed) ->
           (* [Ent] already constrained this draw to the instrument's duration
              range (and tagged [duration_ok] accordingly) when it ran before
@@ -978,13 +938,13 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
                 Some (Option.value proto.duration_ok ~default:(Shared true));
             } )
       | _ ->
-          let mode = duration_note_mode dur_relation in
           let pred, restricted_by =
-            dur_pred_from ~instr_arr:states.instr_arr proto dur_relation
+            dur_pred_from ~instr_arr:states.instr_arr proto modes.dur_relation
           in
           emit_restriction ~ctx restricted_by;
           let v, oks, dur_state' =
-            resolve_note_param_tagged ~ctx ~to_string:duration_to_string mode
+            resolve_note_param_tagged ~ctx ~to_string:duration_to_string
+              (duration_note_mode modes.dur_relation)
               proto.nr_of_notes pred states.dur_state
           in
           ( { states with dur_state = dur_state' },
@@ -998,7 +958,7 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
       in
       emit_restriction ~ctx restricted_by;
       let v, perf_state' =
-        resolve_note_param ~ctx ~to_string:Performance.to_string perf_mode
+        resolve_note_param ~ctx ~to_string:Performance.to_string modes.perf_mode
           proto.nr_of_notes pred states.perf_state
       in
       ( { states with perf_state = perf_state' },
@@ -1012,7 +972,7 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
       in
       emit_restriction ~ctx restricted_by;
       let v, dyn_state' =
-        resolve_note_param ~ctx ~to_string:Dynamic.to_string dyn_mode
+        resolve_note_param ~ctx ~to_string:Dynamic.to_string modes.dyn_mode
           proto.nr_of_notes pred states.dyn_state
       in
       ({ states with dyn_state = dyn_state' }, { proto with dynamic = Some v })
@@ -1023,25 +983,25 @@ let resolve_step ~(ctx : Debug_log.context) ~perf_mode ~dyn_mode ~dur_relation
       in
       emit_restriction ~ctx restricted_by;
       let v, oks, reg_state' =
-        resolve_note_param_tagged ~ctx ~to_string:register_to_string reg_mode
-          proto.nr_of_notes pred states.reg_state
+        resolve_note_param_tagged ~ctx ~to_string:register_to_string
+          modes.reg_mode proto.nr_of_notes pred states.reg_state
       in
       ( { states with reg_state = reg_state' },
         { proto with register = Some v; register_ok = Some oks } )
   | Har -> resolve_harmony states proto
 
-let resolve_entry ?(start = empty_proto) ~ctx ~hierarchy ~perf_mode ~dyn_mode
-    ~dur_relation ~reg_mode ?max_notes ?used states =
+(* Resolves [hierarchy] in order, starting from [start]. *)
+let resolve_entry ?(start = empty_proto) ~ctx ~modes ?max_notes ?used ~hierarchy
+    states =
   List.fold_left
-    (resolve_step ~ctx ~perf_mode ~dyn_mode ~dur_relation ~reg_mode ?max_notes
-       ?used)
+    (resolve_step ~ctx ~modes ?max_notes ?used)
     (states, start) hierarchy
 
 (** With [InstrumentDensity], every entry is its own timepoint - one instrument,
     one already-resolved entry delay. Each is wrapped as a singleton group so
-    step 2 can treat both density modes uniformly. *)
-let resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy
-    ~perf_mode ~dyn_mode ~dur_relation ~reg_mode states0 =
+    step 2 can treat every density mode uniformly. *)
+let resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy ~modes
+    states0 =
   let final_states, groups =
     List.init n_events (fun i -> i)
     |> List.fold_left
@@ -1049,10 +1009,7 @@ let resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy
            let ctx : Debug_log.context =
              { variant; layer; seq = Resolved seq; param = PIns }
            in
-           let states', proto =
-             resolve_entry ~ctx ~hierarchy ~perf_mode ~dyn_mode ~dur_relation
-               ~reg_mode states
-           in
+           let states', proto = resolve_entry ~ctx ~modes ~hierarchy states in
            let ed =
              match proto.entrydelay with
              | Some ed -> ed
@@ -1064,699 +1021,174 @@ let resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy
   (List.rev groups, final_states)
 
 (* ============================================================
-   Hierarchy plan: one ordered recipe per layer, shared by every density
-   mode that fills a chord from one or more instrument sub-picks
-   (autonomous and chord density - instrument density needs none of this,
-   see [resolve_layer_instrument_density] above).
+   Autonomous and chord density: one chord, several instruments.
 
-   A parameter set to per-chord is drawn once for the whole entry/chord and
-   copied to every note in it. The
-   plan below turns the composer's own ordered [hierarchy] into a recipe
-   that says, for every element in turn, whether it's decided once for the
-   whole entry or once per instrument - so that "before or after Ins"
-   becomes a fact read off a step's position in this list, rather than a
-   family of independently-computed booleans re-derived by hand at every
-   call site (see "manuals and notes/analysis of score generation
-   module.md"). *)
+   With these densities a chord is filled by picking instruments one by one
+   until it has the required number of notes. Each parameter is then either:
 
-(* One step of the plan, in the same relative order as the composer's own
-   [hierarchy]. [ComputeEntryValues] names a hierarchy element decided once
-   for the whole entry, at exactly the position its own entry occupies
-   relative to every other element. [ComputeNotesForInstrument] appears
-   exactly once, standing in for [Ins]: it is the recipe for one
-   instrument's own note(s) - whichever hierarchy elements are still
-   per-note, in their own relative order (this is what used to be called
-   [subpick_hierarchy]). *)
-type plan_step =
-  | ComputeEntryValues of hierarchy_elem
-  | ComputeNotesForInstrument of hierarchy
+   - shared: decided once for the whole chord, before any instrument is
+     picked. This is the entry delay and every per-chord parameter
+     (validation guarantees those come before Ins in the hierarchy - see
+     [Structure_formula]'s [PerChordRequiresBeforeIns]). A shared value
+     restricts which instruments can then be picked.
+   - per instrument: decided separately for each instrument picked, in
+     hierarchy order. This is Ins itself and every per-note parameter.
 
-type hierarchy_plan = plan_step list
-type elem_role = EntryLevel | InstrumentLevel | StrategyManaged
+   Under chord density, harmony is neither: the drawn chord decides it (see
+   [resolve_layer_chord_density]).
 
-(* Where a given hierarchy element's value is actually decided. [Ins] is
-   never entry-level - its position in the plan IS the pivot from
-   entry-level work to per-instrument work. [Ent] is entry-level unless
-   [DurEqualsEntry], in which case entry delay and duration are a single
-   coupled fact resolved by [fill_duration_equals_entry] below, outside the
-   generic per-element mechanism entirely - not reducible to "drawn once,
-   before or after the pivot" (see the analysis doc's "this doesn't quite
-   cover DurEqualsEntry"). [Har] is entry-level only under chord density -
-   the drawn chord itself IS harmony (see [chord_next]), never resolved via
-   a plain predicate draw the way [Per]/[Dyn]/[Reg]/[Dur] are, so it too is
-   [StrategyManaged] rather than a normal plan step; everywhere else it
-   stays per-note ([resolve_harmony] via ROW/INTERVAL). *)
-let classify_elem ~is_chord_density ~perf_mode ~dyn_mode ~dur_relation ~reg_mode
-    : hierarchy_elem -> elem_role = function
-  | Ins -> InstrumentLevel
-  | Ent -> if dur_relation = DurEqualsEntry then StrategyManaged else EntryLevel
-  | Har -> if is_chord_density then StrategyManaged else InstrumentLevel
-  | Per -> if perf_mode = PerChord then EntryLevel else InstrumentLevel
-  | Dyn -> if dyn_mode = PerChord then EntryLevel else InstrumentLevel
-  | Reg -> if reg_mode = PerChord then EntryLevel else InstrumentLevel
-  | Dur ->
-      if dur_relation = DurEqualsEntry then
-        InstrumentLevel
-        (* stays per-note - [resolve_step]'s own [Dur] case already copies
-           it from a seeded entry delay when one is present, exactly as
-           every other per-note element would read an already-fixed value *)
-      else if duration_note_mode dur_relation = PerChord then EntryLevel
-      else InstrumentLevel
+   The one shared value that may have to wait is the entry delay: when
+   duration is per-note and comes before entry delay in the hierarchy, the
+   entry delay depends on the longest duration in the chord, so it is drawn
+   after every instrument has been picked ([entrydelay_after_chord]). *)
 
-type compiled_hierarchy = {
-  plan : hierarchy_plan;
-  subpick_hierarchy : hierarchy;
-  dur_equals_entry : bool;
-  ent_before_dur : bool; (* only meaningful when [dur_equals_entry] *)
-  perf_extracted : bool;
-  perf_before_ins : bool;
-  dyn_extracted : bool;
-  dyn_before_ins : bool;
-  reg_extracted : bool;
-  reg_before_ins : bool;
-  dur_extracted : bool; (* always [false] when [dur_equals_entry] *)
-  dur_before_ins : bool;
+let is_shared ~modes = function
+  | Per -> modes.perf_mode = PerChord
+  | Dyn -> modes.dyn_mode = PerChord
+  | Reg -> modes.reg_mode = PerChord
+  | Dur -> duration_note_mode modes.dur_relation = PerChord
+  | Ent | Ins | Har -> false
+
+(* What a layer's chords need from the composer's hierarchy, worked out once
+   per layer. *)
+type chord_recipe = {
+  (* The shared entry delay and/or duration, in hierarchy order. Entry
+     delay is left out when it has to wait for the chord's durations. *)
+  shared_timing : hierarchy;
+  (* What every instrument pick resolves for itself, in hierarchy order. *)
+  per_instrument : hierarchy;
 }
 
-(* Built once per layer from the composer's [hierarchy] - everything every
-   consumer below needs, derived by walking [hierarchy] exactly once rather
-   than independently re-deriving fragments of it per density mode (as the
-   two functions this replaces used to). *)
-let compile_hierarchy ~is_chord_density ~perf_mode ~dyn_mode ~dur_relation
-    ~reg_mode (hierarchy : hierarchy) : compiled_hierarchy =
-  let role =
-    classify_elem ~is_chord_density ~perf_mode ~dyn_mode ~dur_relation ~reg_mode
+let chord_recipe ~modes ~harmony_from_chord hierarchy =
+  let ent_before_dur =
+    List.find (fun e -> e = Ent || e = Dur) hierarchy = Ent
   in
-  let subpick_hierarchy =
-    hierarchy |> List.filter (fun e -> role e = InstrumentLevel)
-  in
-  let plan =
+  let shared_timing =
     hierarchy
-    |> List.filter_map (fun e ->
-        match role e with
-        | EntryLevel -> Some (ComputeEntryValues e)
-        | InstrumentLevel when e = Ins ->
-            Some (ComputeNotesForInstrument subpick_hierarchy)
-        | InstrumentLevel | StrategyManaged -> None)
+    |> List.filter (function
+      | Ent -> ent_before_dur || modes.dur_relation = DurEqualsEntry
+      | Dur -> is_shared ~modes Dur
+      | _ -> false)
   in
-  let pivot_index =
-    let rec go i = function
-      | [] -> assert false (* [Ins] is always in [hierarchy] *)
-      | ComputeNotesForInstrument _ :: _ -> i
-      | ComputeEntryValues _ :: rest -> go (i + 1) rest
-    in
-    go 0 plan
+  let per_instrument =
+    hierarchy
+    |> List.filter (function
+      | Ent -> false
+      | Har -> not harmony_from_chord
+      | e -> not (is_shared ~modes e))
   in
-  let before_ins elem =
-    let rec go i = function
-      | [] -> false (* [elem] isn't entry-level at all *)
-      | ComputeEntryValues e :: _ when e = elem -> i < pivot_index
-      | _ :: rest -> go (i + 1) rest
-    in
-    go 0 plan
-  in
-  let index_of x =
-    let rec go i = function
-      | [] -> assert false
-      | y :: rest -> if y = x then i else go (i + 1) rest
-    in
-    go 0 hierarchy
-  in
-  {
-    plan;
-    subpick_hierarchy;
-    dur_equals_entry = dur_relation = DurEqualsEntry;
-    ent_before_dur = index_of Ent < index_of Dur;
-    perf_extracted = role Per = EntryLevel;
-    perf_before_ins = before_ins Per;
-    dyn_extracted = role Dyn = EntryLevel;
-    dyn_before_ins = before_ins Dyn;
-    reg_extracted = role Reg = EntryLevel;
-    reg_before_ins = before_ins Reg;
-    dur_extracted = role Dur = EntryLevel;
-    dur_before_ins = before_ins Dur;
-  }
+  { shared_timing; per_instrument }
 
-(* Whole-chord ([PerChord]) values already fixed before an instrument's own
-   hierarchy fold runs, for whichever of performance/dynamics/register the
-   composer's hierarchy puts before [Ins]. Duration is handled separately
-   (inline in [fill_group_general]/[fill_duration_equals_entry]) since its
-   own extraction also depends on entry delay's timing, not just [Ins]'s -
-   [register]/[duration] additionally carry their "_ok" flag alongside the
-   value, since (unlike performance/dynamic) [proto] tracks whether each was
-   an [Impossible] fallback. *)
-type chord_seeds = {
-  cs_perf : Performance.t note_value option;
-  cs_dyn : Dynamic.t note_value option;
-  cs_reg : (register note_value * bool note_value) option;
-  cs_dur : (duration note_value * bool note_value) option;
-  (* CHORD only: a dummy percussion/pitched marker, seeded before an
-     instrument's own fold runs so [Ins]/[Reg]'s existing percussion-
-     agreement predicates ([ins_pred_from]'s [from_harmony], [reg_pred_from]'s
-     [harmony_pred]) fire correctly even though [Har] itself never runs for
-     an instrument's own turn under CHORD - overwritten with the real,
-     sliced-from-the-drawn-chord per-note values afterward (see
-     [assign_harmony] in [resolve_layer_chord_density]). Always [None] for
-     [Autonomous], where it is simply never consulted (every subpick
-     resolves [Har] itself, per-note, via [resolve_harmony]). *)
-  cs_harmony_seed : row_value note_value option;
-}
-
-(* One segment is a homogeneous run of instrument-picks filled to one target
-   note count, sharing one harmony seed - autonomous density always has
-   exactly one (the whole chord, no harmony seed); chord density has up to
-   two, one per tone type (percussion, pitched), each seeded with the right
-   marker so [Ins]/[Reg] agree with it. A segment with target 0 (the common
-   case for an all-pitched or all-percussion chord) is skipped entirely
-   rather than resolving a "phantom" zero-note instrument-pick, which would
-   needlessly consume an instrument-selection-cycle draw. *)
+(* A run of instrument picks filled to one target note count, all starting
+   from the same harmony seed. Autonomous density has exactly one segment
+   (the whole chord, no harmony seed). Chord density has two, percussion and
+   pitched, each seeded with a marker so [Ins]/[Reg] pick something that
+   agrees with it. A segment with target 0 (an all-pitched or all-percussion
+   chord) is skipped entirely, rather than picking a "phantom" zero-note
+   instrument that would needlessly advance the instrument selection. *)
 type segment = {
   seg_target : int;
   seg_harmony_seed : row_value note_value option;
 }
 
-let instruments_of group =
-  List.map
-    (fun p -> match p.instrument with Some i -> i | None -> assert false)
-    group
+let instrument_of proto = Option.get proto.instrument
 
-let max_duration_of proto =
-  match proto.duration with
-  | Some (Shared (Duration d)) -> d
-  | Some (PerNote ds) ->
-      ds |> List.map (fun (Duration d) -> d) |> List.fold_left Float.max 0.0
-  | None -> 0.0
+(* Draws every shared value of one chord, with no instrument chosen yet, and
+   returns the proto each segment's instrument picks start from. The shared
+   values don't restrict one another (apart from entry delay and duration),
+   so they are drawn in a fixed order: performance, dynamics, register, then
+   entry delay and duration. Register is drawn once per segment, since it
+   must agree with that segment's percussion/pitched seed (EMR-3 fig 7-6). *)
+let draw_shared_values ~ctx ~modes recipe states segments =
+  let shared elems = List.filter (is_shared ~modes) elems in
+  let states, common =
+    resolve_entry ~ctx ~modes ~hierarchy:(shared [ Per; Dyn ]) states
+  in
+  let states, starts =
+    segments
+    |> List.fold_left_map
+         (fun states seg ->
+           let start = { common with harmony = seg.seg_harmony_seed } in
+           if seg.seg_target <= 0 then (states, start)
+           else
+             resolve_entry ~ctx ~modes ~start ~hierarchy:(shared [ Reg ]) states)
+         states
+  in
+  let states, timing =
+    resolve_entry ~ctx ~modes ~start:common ~hierarchy:recipe.shared_timing
+      states
+  in
+  let with_timing start =
+    {
+      start with
+      entrydelay = timing.entrydelay;
+      duration = timing.duration;
+      duration_ok = timing.duration_ok;
+    }
+  in
+  (states, timing.entrydelay, List.map with_timing starts)
+
+(* Picks instruments for one segment until it has [target] notes. [used]
+   holds the instruments already picked for this segment, so a later pick
+   prefers one not used yet (see [resolve_step]'s [Ins]). *)
+let fill_segment ~ctx ~modes recipe states (seg, start) =
+  let rec pick states total used acc =
+    let states, proto =
+      resolve_entry ~ctx ~modes ~start ~hierarchy:recipe.per_instrument
+        ~max_notes:(seg.seg_target - total) ~used states
+    in
+    let total = total + Option.value proto.nr_of_notes ~default:1 in
+    if total >= seg.seg_target then (states, List.rev (proto :: acc))
+    else pick states total (instrument_of proto :: used) (proto :: acc)
+  in
+  if seg.seg_target <= 0 then (states, []) else pick states 0 [] []
 
 let force_not_ok = function
   | Shared _ -> Shared false
   | PerNote xs -> PerNote (List.map (fun _ -> false) xs)
 
-(* Overrides [duration_ok] group-wide: used when the group's one shared
-   entry delay itself turned out [Impossible], a chord-level fact that
-   can't be pinned on any single instrument's own (otherwise-fine) draw. *)
-let mark_group_ok ok proto =
-  if ok then proto
-  else { proto with duration_ok = Option.map force_not_ok proto.duration_ok }
-
-let stamp_ok ok proto = { proto with duration_ok = Some (Shared ok) }
-let keep_seed settled _ = settled
-
-(* One instrument's own turn: seeds whatever [seeds] already fixes for the
-   whole chord, then folds [subpick_hierarchy] (every hierarchy element
-   still per-note) to resolve the rest. *)
-let resolve_subpick ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-    ~reg_mode ?seed_entrydelay ?max_notes ?used ~(seeds : chord_seeds) states =
-  let start =
-    {
-      empty_proto with
-      entrydelay = seed_entrydelay;
-      performance = seeds.cs_perf;
-      dynamic = seeds.cs_dyn;
-      register = Option.map fst seeds.cs_reg;
-      register_ok = Option.map snd seeds.cs_reg;
-      duration = Option.map fst seeds.cs_dur;
-      duration_ok = Option.map snd seeds.cs_dur;
-      harmony = seeds.cs_harmony_seed;
-    }
-  in
-  resolve_entry ~ctx ~start ~hierarchy:subpick_hierarchy ~perf_mode ~dyn_mode
-    ~dur_relation ~reg_mode ?max_notes ?used states
-
-(* Resolves the instrument-picks that fill one segment to its target. [seed]
-   is the entry delay already fixed for the whole group (if any) before the
-   first pick runs; [next_seed] derives what becomes fixed for the *next*
-   pick from what's fixed so far and the pick just resolved - used only by
-   [DurEqualsEntry]'s "settle from the first pick" case, a no-op everywhere
-   else. [used] tracks every instrument already picked earlier in this same
-   segment, so a later pick draws from the unused ones whenever any remain
-   (EMR-3 8.16), only falling back to a repeat - flagged
-   [instrument_repeated] - once the orchestra has genuinely run out. *)
-let fill_subpicks ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-    ~reg_mode states target ~seed ~next_seed ~seeds =
-  let rec loop states total used acc settled =
-    let states', proto =
-      resolve_subpick ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-        ~reg_mode ?seed_entrydelay:settled ~max_notes:(target - total) ~used
-        ~seeds states
-    in
-    let picked =
-      match proto.instrument with Some i -> i | None -> assert false
-    in
-    let settled' = next_seed settled proto in
-    let n = Option.value proto.nr_of_notes ~default:1 in
-    let total' = total + n in
-    let used' = picked :: used in
-    (* Trim in case the pick overshot the target note count. *)
-    if total' >= target then
-      let proto' = { proto with nr_of_notes = Some (n - (total' - target)) } in
-      (settled', List.rev (proto' :: acc), states')
-    else loop states' total' used' (proto :: acc) settled'
-  in
-  loop states 0 [] [] seed
-
-(* Fills every segment in turn, threading [seed]/[next_seed] across ALL of
-   them - [DurEqualsEntry]'s own "first instrument decides the whole
-   chord's entry delay" needs this so the very first instrument built,
-   across every segment, is the one that settles it, regardless of which
-   segment it happens to fall in (percussion or pitched). *)
-let fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-    ~reg_mode states (segments : (segment * chord_seeds) list) ~seed ~next_seed
-    =
-  segments
-  |> List.fold_left
-       (fun (seed, group_acc, states) (seg, seeds) ->
-         if seg.seg_target <= 0 then (seed, group_acc, states)
-         else
-           let settled, group, states' =
-             fill_subpicks ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode
-               ~dur_relation ~reg_mode states seg.seg_target ~seed ~next_seed
-               ~seeds
-           in
-           (settled, group_acc @ group, states'))
-       (seed, [], states)
-
-(* Draws duration's own whole-chord value using whatever of its two
-   dependencies (the instrument, entry delay) is fixed at the point this is
-   called from - [ed_opt] carries entry delay when it's already decided,
-   [None] otherwise. Reuses [dur_pred_from] exactly as a single instrument's
-   own [Dur] step would, just fed a placeholder proto with only
-   [entrydelay] (maybe) set. *)
-let draw_duration_before ~ctx ~dur_relation ~ed_opt states =
-  let ctx = { ctx with Debug_log.param = PDur } in
-  let pred, restricted_by =
-    dur_pred_from ~instr_arr:states.instr_arr
-      { empty_proto with entrydelay = ed_opt }
-      dur_relation
-  in
-  emit_restriction ~ctx restricted_by;
-  let v, dur_state' =
-    sel_sample_pred_tagged ~ctx ~to_string:duration_to_string pred
-      states.dur_state
-  in
-  let ok = result_ok v in
-  let d = get_value v in
-  ({ states with dur_state = dur_state' }, Some (Shared d, Shared ok))
-
-(* The [Ins]-after-[Dur] counterpart: the group is already fully resolved
-   (so every instrument is known), constrained to whatever of [ed_opt] is
-   already fixed. *)
-let stamp_duration_after ~ctx ~dur_relation ~ed_opt group states' =
-  let ctx = { ctx with Debug_log.param = PDur } in
-  let instruments = instruments_of group in
-  let pred (Duration d as dv) =
-    List.for_all
-      (fun (Instrument { durations; _ }) -> duration_range_ok durations dv)
-      instruments
-    &&
-    match (dur_relation, ed_opt) with
-    | DurShorterThanEntry _, Some (Entrydelay ed) -> d <= ed
-    | _ -> true
-  in
-  let v, dur_state' =
-    sel_sample_pred_tagged ~ctx ~to_string:duration_to_string pred
-      states'.dur_state
-  in
-  let ok = result_ok v in
-  let d = get_value v in
-  let group' =
-    List.map
-      (fun p ->
-        { p with duration = Some (Shared d); duration_ok = Some (Shared ok) })
-      group
-  in
-  (group', { states' with dur_state = dur_state' })
-
-(* Shared tail of the two [Dur]-before-[Ent] branches: draw the group's
-   entry delay from whatever duration(s) ended up in the (by now fully
-   resolved, including duration) group. *)
-let finish_with_computed_entrydelay ~ctx ~dur_relation group states' =
+(* The entry delay of a chord whose durations had to be known first. If no
+   allowed entry delay exists, that is a fact about the whole chord, so
+   every note's duration is flagged. *)
+let entrydelay_after_chord ~ctx ~modes states group =
   let ctx = { ctx with Debug_log.param = PEnt } in
-  let max_dur =
-    group |> List.fold_left (fun acc p -> Float.max acc (max_duration_of p)) 0.0
-  in
+  let longest = longest_duration group in
   let pred =
-    match dur_relation with
-    | DurShorterThanEntry _ -> fun (Entrydelay ed) -> ed >= max_dur
+    match modes.dur_relation with
+    | DurShorterThanEntry _ -> fun (Entrydelay ed) -> ed >= longest
     | DurIndependent _ | DurEqualsEntry -> Fun.const true
   in
-  let v, ed_state' =
+  let v, ed_state =
     sel_sample_pred_tagged ~ctx ~to_string:entrydelay_to_string pred
-      states'.ed_state
+      states.ed_state
   in
-  let ok = result_ok v in
-  let ed = get_value v in
-  let group = List.map (mark_group_ok ok) group in
-  (ed, group, { states' with ed_state = ed_state' })
+  let flag_duration p =
+    { p with duration_ok = Option.map force_not_ok p.duration_ok }
+  in
+  let group = if result_ok v then group else List.map flag_duration group in
+  ({ states with ed_state }, get_value v, group)
 
-(* [DurEqualsEntry]'s own special case (see [classify_elem]): entry delay
-   and duration are one coupled fact, decided independently of every other
-   hierarchy element's own before/after-[Ins] position - not reducible to
-   the generic "drawn once, before or after the pivot" mechanism every other
-   entry-level element uses (see [fill_group_general] below). *)
-let fill_duration_equals_entry ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode
-    ~dur_relation ~reg_mode ~ent_before_dur states segments =
-  if ent_before_dur then
-    (* The drawn value becomes every instrument's duration verbatim, so -
-       exactly like a single instrument's own case this generalizes - it
-       must itself be achievable as *some* instrument's duration. *)
-    let pred (Entrydelay ed) =
-      fst
-        (dur_pred_from ~instr_arr:states.instr_arr empty_proto dur_relation)
-        (Duration ed)
-    in
-    let v, ed_state' =
-      sel_sample_pred_tagged
-        ~ctx:{ ctx with Debug_log.param = PEnt }
-        ~to_string:entrydelay_to_string pred states.ed_state
-    in
-    let ok = result_ok v in
-    let ed = get_value v in
-    let states = { states with ed_state = ed_state' } in
-    let _, group, states' =
-      fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-        ~reg_mode states segments ~seed:(Some ed) ~next_seed:keep_seed
-    in
-    (ed, List.map (stamp_ok ok) group, states')
-  else
-    let next_seed settled proto =
-      match settled with
-      | Some _ -> settled
-      | None -> (
-          match proto.duration with
-          | Some (Shared (Duration d)) -> Some (Entrydelay d)
-          | _ -> None)
-    in
-    let settled, group, states' =
-      fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-        ~reg_mode states segments ~seed:None ~next_seed
-    in
-    (* A chord could in principle have zero tones; fall back to a zero entry
-       delay. *)
-    let ed = Option.value settled ~default:(Entrydelay 0.0) in
-    let ok =
-      match group with
-      | p :: _ -> (
-          match p.duration_ok with Some (Shared ok) -> ok | _ -> true)
-      | [] -> true
-    in
-    (ed, List.map (stamp_ok ok) group, states')
-
-(* The general (non-[DurEqualsEntry]) case: entry delay and, when extracted,
-   duration each resolve independently, before or after [Ins] per their own
-   hierarchy position. *)
-let fill_group_general ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode
-    ~dur_relation ~reg_mode ~ent_before_dur ~dur_extracted ~dur_before_ins
-    states segments =
-  if ent_before_dur then
-    let v, ed_state' =
-      sel_sample_pred_tagged
-        ~ctx:{ ctx with Debug_log.param = PEnt }
-        ~to_string:entrydelay_to_string (Fun.const true) states.ed_state
-    in
-    let ed = get_value v in
-    let states = { states with ed_state = ed_state' } in
-    if dur_extracted && dur_before_ins then
-      let states, dur_seed =
-        draw_duration_before ~ctx ~dur_relation ~ed_opt:(Some ed) states
-      in
-      let segments' =
-        segments
-        |> List.map (fun (seg, seeds) ->
-            (seg, { seeds with cs_dur = dur_seed }))
-      in
-      let _, group, states' =
-        fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-          ~reg_mode states segments' ~seed:(Some ed) ~next_seed:keep_seed
-      in
-      (ed, group, states')
-    else
-      let _, group, states' =
-        fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-          ~reg_mode states segments ~seed:(Some ed) ~next_seed:keep_seed
-      in
-      if dur_extracted then
-        let group, states' =
-          stamp_duration_after ~ctx ~dur_relation ~ed_opt:(Some ed) group
-            states'
-        in
-        (ed, group, states')
-      else (ed, group, states')
-  else if dur_extracted && dur_before_ins then
-    let states, dur_seed =
-      draw_duration_before ~ctx ~dur_relation ~ed_opt:None states
-    in
-    let segments' =
-      segments
-      |> List.map (fun (seg, seeds) -> (seg, { seeds with cs_dur = dur_seed }))
-    in
-    let _, group, states' =
-      fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-        ~reg_mode states segments' ~seed:None ~next_seed:keep_seed
-    in
-    finish_with_computed_entrydelay ~ctx ~dur_relation group states'
-  else
-    let _, group, states' =
-      fill_segments ~ctx ~subpick_hierarchy ~perf_mode ~dyn_mode ~dur_relation
-        ~reg_mode states segments ~seed:None ~next_seed:keep_seed
-    in
-    let group, states' =
-      if dur_extracted then
-        stamp_duration_after ~ctx ~dur_relation ~ed_opt:None group states'
-      else (group, states')
-    in
-    finish_with_computed_entrydelay ~ctx ~dur_relation group states'
-
-(* One event's worth of chord-filling: given this event's already-decided
-   segments (target note count + harmony seed per segment - always exactly
-   one segment with no harmony seed for autonomous density; up to two, one
-   per tone type, for chord density), resolves every entry-level parameter
-   at its own hierarchy position, fills every segment's instruments, and
-   returns the group's shared entry delay plus every note's proto.
-
-   [split_reg_by_tone_type] is the one place the two density modes still
-   genuinely differ once everything above is shared: when [Reg] is
-   extracted *after* [Ins], autonomous density draws one shared register
-   that must agree with every note's own already-resolved harmony
-   simultaneously (today's behavior - this can go [Impossible] for a
-   chord that happens to mix percussion and pitched tones, which ROW/
-   INTERVAL can legitimately produce; preserved here unchanged, not "fixed",
-   since that's a separate, unrequested behavior change), while chord
-   density already knows its percussion/pitched split up front and always
-   draws two independent registers, one per partition. *)
-let resolve_group ~ctx (compiled : compiled_hierarchy) ~perf_mode ~dyn_mode
-    ~dur_relation ~reg_mode ~split_reg_by_tone_type states
-    (raw_segments : segment list) =
-  let states, perf_seed =
-    if compiled.perf_extracted && compiled.perf_before_ins then (
-      let ctx = { ctx with Debug_log.param = PPer } in
-      let pred, restricted_by =
-        mode_pred_from_instrument ~instr_arr:states.instr_arr
-          ~mem:Performance_modes.mem None
-          (fun (Instrument { performance; _ }) -> performance)
-      in
-      emit_restriction ~ctx restricted_by;
-      let v, perf_state' =
-        sel_sample_pred ~ctx ~to_string:Performance.to_string pred
-          states.perf_state
-      in
-      ({ states with perf_state = perf_state' }, Some (Shared v)))
-    else (states, None)
+(* One chord: draws its shared values, fills every segment with instrument
+   picks, and returns the chord's entry delay plus every pick's proto. *)
+let resolve_group ~ctx ~modes recipe states segments =
+  let states, entrydelay, starts =
+    draw_shared_values ~ctx ~modes recipe states segments
   in
-  let states, dyn_seed =
-    if compiled.dyn_extracted && compiled.dyn_before_ins then (
-      let ctx = { ctx with Debug_log.param = PDyn } in
-      let pred, restricted_by =
-        mode_pred_from_instrument ~instr_arr:states.instr_arr
-          ~mem:Dynamic_modes.mem None (fun (Instrument { dynamics; _ }) ->
-            dynamics)
-      in
-      emit_restriction ~ctx restricted_by;
-      let v, dyn_state' =
-        sel_sample_pred ~ctx ~to_string:Dynamic.to_string pred states.dyn_state
-      in
-      ({ states with dyn_state = dyn_state' }, Some (Shared v)))
-    else (states, None)
+  let states, picks =
+    List.combine segments starts
+    |> List.fold_left_map (fill_segment ~ctx ~modes recipe) states
   in
-  let states, reg_seeds =
-    (* One shared register per segment when [Reg] is entry-level-before-
-       [Ins] - drawn per segment (not once for the whole event) because its
-       predicate depends on that segment's own harmony seed (percussion vs.
-       pitched, EMR-3 fig 7-6); autonomous always has exactly one segment
-       with no harmony seed, so this degenerates to "drawn once" there,
-       unchanged from before. *)
-    if compiled.reg_extracted && compiled.reg_before_ins then
-      let ctx = { ctx with Debug_log.param = PReg } in
-      raw_segments
-      |> List.fold_left
-           (fun (states, acc) seg ->
-             if seg.seg_target <= 0 then (states, None :: acc)
-             else
-               let pred, restricted_by =
-                 reg_pred_from ~instr_arr:states.instr_arr
-                   { empty_proto with harmony = seg.seg_harmony_seed }
-               in
-               emit_restriction ~ctx restricted_by;
-               let v, reg_state' =
-                 sel_sample_pred_tagged ~ctx ~to_string:register_to_string pred
-                   states.reg_state
-               in
-               let ok = result_ok v in
-               let r = get_value v in
-               ( { states with reg_state = reg_state' },
-                 Some (Shared r, Shared ok) :: acc ))
-           (states, [])
-      |> fun (states, acc) -> (states, List.rev acc)
-    else (states, List.map (fun _ -> None) raw_segments)
-  in
-  let segments =
-    List.map2
-      (fun seg reg_seed ->
-        ( seg,
-          {
-            cs_perf = perf_seed;
-            cs_dyn = dyn_seed;
-            cs_reg = reg_seed;
-            cs_dur = None;
-            cs_harmony_seed = seg.seg_harmony_seed;
-          } ))
-      raw_segments reg_seeds
-  in
-  let ed, group, states' =
-    if compiled.dur_equals_entry then
-      fill_duration_equals_entry ~ctx
-        ~subpick_hierarchy:compiled.subpick_hierarchy ~perf_mode ~dyn_mode
-        ~dur_relation ~reg_mode ~ent_before_dur:compiled.ent_before_dur states
-        segments
-    else
-      fill_group_general ~ctx ~subpick_hierarchy:compiled.subpick_hierarchy
-        ~perf_mode ~dyn_mode ~dur_relation ~reg_mode
-        ~ent_before_dur:compiled.ent_before_dur
-        ~dur_extracted:compiled.dur_extracted
-        ~dur_before_ins:compiled.dur_before_ins states segments
-  in
-  let group, states' =
-    if compiled.perf_extracted && not compiled.perf_before_ins then
-      let ctx = { ctx with Debug_log.param = PPer } in
-      let pred v =
-        List.for_all
-          (fun (Instrument { performance = modes; _ }) ->
-            Performance_modes.mem v modes)
-          (instruments_of group)
-      in
-      let v, perf_state' =
-        sel_sample_pred ~ctx ~to_string:Performance.to_string pred
-          states'.perf_state
-      in
-      ( List.map (fun p -> { p with performance = Some (Shared v) }) group,
-        { states' with perf_state = perf_state' } )
-    else (group, states')
-  in
-  let group, states' =
-    if compiled.dyn_extracted && not compiled.dyn_before_ins then
-      let ctx = { ctx with Debug_log.param = PDyn } in
-      let pred v =
-        List.for_all
-          (fun (Instrument { dynamics = modes; _ }) ->
-            Dynamic_modes.mem v modes)
-          (instruments_of group)
-      in
-      let v, dyn_state' =
-        sel_sample_pred ~ctx ~to_string:Dynamic.to_string pred states'.dyn_state
-      in
-      ( List.map (fun p -> { p with dynamic = Some (Shared v) }) group,
-        { states' with dyn_state = dyn_state' } )
-    else (group, states')
-  in
-  let group, states' =
-    if compiled.reg_extracted && not compiled.reg_before_ins then
-      let ctx = { ctx with Debug_log.param = PReg } in
-      if split_reg_by_tone_type then
-        let is_percussion_proto p =
-          match p.harmony with
-          | Some (Shared RowPercussion) -> true
-          | _ -> false
-        in
-        let perc_group, pitched_group =
-          List.partition is_percussion_proto group
-        in
-        let draw_for target_percussion sub_group states' =
-          match sub_group with
-          | [] -> (sub_group, states')
-          | _ ->
-              let pred v =
-                register_is_percussion v = target_percussion
-                && List.for_all
-                     (fun (Instrument { pitchrange; _ }) ->
-                       register_compatible_with_pitch_range pitchrange v)
-                     (instruments_of sub_group)
-              in
-              let v, reg_state' =
-                sel_sample_pred_tagged ~ctx ~to_string:register_to_string pred
-                  states'.reg_state
-              in
-              let ok = result_ok v in
-              let r = get_value v in
-              ( List.map
-                  (fun p ->
-                    {
-                      p with
-                      register = Some (Shared r);
-                      register_ok = Some (Shared ok);
-                    })
-                  sub_group,
-                { states' with reg_state = reg_state' } )
-        in
-        let perc_group', states' = draw_for true perc_group states' in
-        let pitched_group', states' = draw_for false pitched_group states' in
-        (perc_group' @ pitched_group', states')
-      else
-        let pred v =
-          let instr_ok =
-            List.for_all
-              (fun (Instrument { pitchrange; _ }) ->
-                register_compatible_with_pitch_range pitchrange v)
-              (instruments_of group)
-          in
-          let harmony_ok =
-            group
-            |> List.concat_map (fun p ->
-                match p.harmony with
-                | Some (PerNote hs) -> hs
-                | Some (Shared h) -> [ h ]
-                | None -> [])
-            |> List.for_all (fun h ->
-                register_is_percussion v = row_value_is_percussion h)
-          in
-          instr_ok && harmony_ok
-        in
-        let v, reg_state' =
-          sel_sample_pred_tagged ~ctx ~to_string:register_to_string pred
-            states'.reg_state
-        in
-        let ok = result_ok v in
-        let r = get_value v in
-        ( List.map
-            (fun p ->
-              {
-                p with
-                register = Some (Shared r);
-                register_ok = Some (Shared ok);
-              })
-            group,
-          { states' with reg_state = reg_state' } )
-    else (group, states')
-  in
-  (ed, group, states')
+  let group = List.concat picks in
+  match entrydelay with
+  | Some ed -> (states, ed, group)
+  | None -> entrydelay_after_chord ~ctx ~modes states group
 
 (** With [Autonomous] density, each timepoint picks a target density using the
     composer's selection principle, then fills instruments (one segment, no
     harmony seed) until that target is reached. *)
-let resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~perf_mode
-    ~dyn_mode ~dur_relation ~reg_mode ~low ~high ~selection_principle states0 =
-  let compiled =
-    compile_hierarchy ~is_chord_density:false ~perf_mode ~dyn_mode ~dur_relation
-      ~reg_mode hierarchy
-  in
+let resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~modes ~low
+    ~high ~selection_principle states0 =
+  let recipe = chord_recipe ~modes ~harmony_from_chord:false hierarchy in
   let dens_arr =
     Array.init (high - low + 1) (fun i -> low + i) |> elements_of_array
   in
@@ -1770,9 +1202,8 @@ let resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~perf_mode
            let target, dens_state' =
              sel_sample ~ctx ~to_string:string_of_int dens_state
            in
-           let ed, group, states' =
-             resolve_group ~ctx compiled ~perf_mode ~dyn_mode ~dur_relation
-               ~reg_mode ~split_reg_by_tone_type:false states
+           let states', ed, group =
+             resolve_group ~ctx ~modes recipe states
                [ { seg_target = target; seg_harmony_seed = None } ]
            in
            ( advance_all_windows states',
@@ -1786,53 +1217,34 @@ let resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~perf_mode
   When you choose CHORD principle, the harmony is formed by picking chords from a table provided by the composer.
   You can choose what principle is used to pick the order in which those chords are selected.
   You can also set a principle for transposing the chords.
-  
+
   By definition, using chord principle, the size of the chord will also control the number of notes in the entry.
   It thus becomes also the density principle. §8.2, p.102.
 
-  Voicing: 
+  Voicing:
   Chords are voiced by picking instruments until all pitches in the chord are covered.
-  
+
   Note that chords may also contain percussion notes, but these are not transposed (!)
 *)
-let resolve_layer_chord_density ~variant ~layer ~n_events ~hierarchy ~perf_mode
-    ~dyn_mode ~dur_relation ~reg_mode states0 =
-  let compiled =
-    compile_hierarchy ~is_chord_density:true ~perf_mode ~dyn_mode ~dur_relation
-      ~reg_mode hierarchy
-  in
-  let split_chord (Chord arr) =
-    let tones = Array.to_list arr in
-    let percussion_n =
-      List.length (List.filter row_value_is_percussion tones)
-    in
-    let pitched_tones =
-      List.filter (fun v -> not (row_value_is_percussion v)) tones
-    in
-    (percussion_n, pitched_tones)
-  in
-  (* Post-hoc slice-and-stamp pass, run once the whole group's [nr_of_notes]
-     are final: each percussion instrument's tones all become
-     [RowPercussion]; each pitched instrument consumes the next
-     [nr_of_notes] tones off the shared, in-order [pitched_tones] list
-     (which [fill_subpicks]' own target-trimming guarantees sums to exactly
-     [List.length pitched_tones] across the pitched segment). Always fully
-     "ok" - the group was engineered to exactly match the drawn chord; a
-     genuine pitch/register mismatch can still surface as [pitch_ok = false]
-     via [resolve_pitch], unchanged. *)
+let resolve_layer_chord_density ~variant ~layer ~n_events ~hierarchy ~modes
+    states0 =
+  let recipe = chord_recipe ~modes ~harmony_from_chord:true hierarchy in
+  let is_percussion_pick proto = proto.harmony = Some (Shared RowPercussion) in
+  (* Run once the whole group's [nr_of_notes] are final: each percussion
+     pick's notes all become [RowPercussion]; each pitched pick takes the
+     next [nr_of_notes] tones off the chord's pitched tones, in order (the
+     pitched segment was filled to exactly that many notes). Always fully
+     "ok" - the group was built to match the drawn chord; a genuine
+     pitch/register mismatch can still show up as [pitch_ok = false] via
+     [resolve_pitch]. *)
   let assign_harmony pitched_tones group =
     let all_true n = PerNote (List.init n (fun _ -> true)) in
     let rec go remaining = function
       | [] -> []
       | proto :: rest ->
           let n = Option.value proto.nr_of_notes ~default:1 in
-          let is_percussion =
-            match proto.harmony with
-            | Some (Shared RowPercussion) -> true
-            | _ -> false
-          in
           let vals, remaining' =
-            if is_percussion then
+            if is_percussion_pick proto then
               (List.init n (fun _ -> RowPercussion), remaining)
             else
               let rec take acc n = function
@@ -1859,61 +1271,51 @@ let resolve_layer_chord_density ~variant ~layer ~n_events ~hierarchy ~perf_mode
            let ctx : Debug_log.context =
              { variant; layer; seq = Resolved seq; param = PChordOrder }
            in
-           let chord, har_state' = chord_next ~ctx states.har_state in
+           let Chord tones, har_state' = chord_next ~ctx states.har_state in
            let states = { states with har_state = har_state' } in
-           let percussion_n, pitched_tones = split_chord chord in
-           let raw_segments =
+           let percussion, pitched =
+             List.partition row_value_is_percussion (Array.to_list tones)
+           in
+           (* [Tone (Step 1)] only marks the segment as pitched; the real
+              tones are assigned afterwards by [assign_harmony]. *)
+           let segments =
              [
                {
-                 seg_target = percussion_n;
+                 seg_target = List.length percussion;
                  seg_harmony_seed = Some (Shared RowPercussion);
                };
                {
-                 seg_target = List.length pitched_tones;
+                 seg_target = List.length pitched;
                  seg_harmony_seed = Some (Shared (Tone (Step 1)));
                };
              ]
            in
-           let ed, group, states' =
-             resolve_group ~ctx compiled ~perf_mode ~dyn_mode ~dur_relation
-               ~reg_mode ~split_reg_by_tone_type:true states raw_segments
+           let states', ed, group =
+             resolve_group ~ctx ~modes recipe states segments
            in
-           let group = assign_harmony pitched_tones group in
-           (advance_all_windows states', (ed, group) :: acc))
+           ( advance_all_windows states',
+             (ed, assign_harmony pitched group) :: acc ))
          (states0, [])
   in
   (List.rev groups, final_states)
 
 (* ---- Step 2: turn resolved protos into the final score (entries + notes) ---- *)
 
-(* One sub-pick's own notes - no entry delay or time here yet, both are a
-   property of the whole entry (see [entry_of_group]), not of one sub-pick. *)
+(* One instrument pick's notes - no entry delay or time here yet, both are a
+   property of the whole entry (see [entry_of_group]). Every field of a
+   fully resolved [proto] is [Some]; [Option.get] fails loudly otherwise. *)
 let notes_of_proto proto : note list =
-  let instr =
-    match proto.instrument with
-    | Some (Instrument { instrument; _ }) -> instrument
-    | None -> assert false
-  in
+  let (Instrument { instrument = instr; _ }) = Option.get proto.instrument in
   let n = Option.value proto.nr_of_notes ~default:1 in
-  let perf =
-    match proto.performance with Some tv -> tv | None -> assert false
-  in
-  let dyn = match proto.dynamic with Some tv -> tv | None -> assert false in
-  let dur = match proto.duration with Some tv -> tv | None -> assert false in
-  let dur_ok =
-    match proto.duration_ok with Some tv -> tv | None -> assert false
-  in
-  let reg = match proto.register with Some tv -> tv | None -> assert false in
-  let reg_ok =
-    match proto.register_ok with Some tv -> tv | None -> assert false
-  in
-  let har = match proto.harmony with Some tv -> tv | None -> assert false in
-  let har_ok =
-    match proto.harmony_ok with Some tv -> tv | None -> assert false
-  in
-  let har_matrix_ok =
-    match proto.harmony_matrix_ok with Some tv -> tv | None -> assert false
-  in
+  let perf = Option.get proto.performance
+  and dyn = Option.get proto.dynamic
+  and dur = Option.get proto.duration
+  and dur_ok = Option.get proto.duration_ok
+  and reg = Option.get proto.register
+  and reg_ok = Option.get proto.register_ok
+  and har = Option.get proto.harmony
+  and har_ok = Option.get proto.harmony_ok
+  and har_matrix_ok = Option.get proto.harmony_matrix_ok in
   List.init n (fun i ->
       let pitch, agree_ok = resolve_pitch (value_at reg i) (value_at har i) in
       let pitch_ok = agree_ok && value_at reg_ok i && value_at har_ok i in
@@ -1931,7 +1333,7 @@ let notes_of_proto proto : note list =
             harmony_matrix_ok = value_at har_matrix_ok i;
             instrument_repeated = proto.instrument_repeated;
           };
-        (* Overwritten by [entry_of_group] once every sub-pick's notes are
+        (* Overwritten by [entry_of_group] once every pick's notes are
            concatenated and this note's real position within the whole
            chord is known - this placeholder is never observed outside
            that one function. *)
@@ -1940,22 +1342,19 @@ let notes_of_proto proto : note list =
 
 (* [Some v] iff every note in [notes] agrees on [v] - a display convenience
    for the entry header line, not a resolution-time tag (a group may combine
-   several independently-resolved sub-picks, see [resolve_layer_autonomous]). *)
+   several independently resolved instrument picks). *)
 let uniform_value get = function
   | [] -> None
   | n0 :: rest ->
       let v0 = get n0 in
       if List.for_all (fun n -> get n = v0) rest then Some v0 else None
 
-(* One group (one or more sub-picks sharing one timepoint - see
-   [resolve_layer_autonomous]) becomes one [entry]: its notes are every
-   sub-pick's notes concatenated, all stamped with the group's single [time];
-   [entrydelay] is likewise the group's, never any individual sub-pick's.
-   An empty [protos] list is a REST (EMR-3 7.4) - never a genuine resolved
-   group (every density mode enforces at least one note), so it's a safe,
-   unambiguous signal. This is also exactly what a "rest" [common_harmony_group]
-   (see [mk_rest_common_harmony_group]) degenerates to once
-   [split_by_layer] converts it, so one branch here covers both paths. *)
+(* One group (one or more instrument picks sharing one timepoint) becomes one
+   [entry]: its notes are every pick's notes concatenated, all stamped with
+   the group's single [time]; [entrydelay] is likewise the group's. An empty
+   [protos] list is a REST (EMR-3 7.4) - never a genuine resolved group
+   (every density mode enforces at least one note), so it's a safe,
+   unambiguous signal (see [apply_rest_insertions]). *)
 let entry_of_group ~variant ~layer ~(seq : Debug_log.entry_seq) time
     (Entrydelay ed) (protos : proto list) : entry =
   let id = { Debug_log.variant; layer; seq } in
@@ -1993,54 +1392,59 @@ let entry_of_group ~variant ~layer ~(seq : Debug_log.entry_seq) time
         id;
       }
 
-(* Pure fold, harmony-independent: sums each group's own (single, shared)
-   entry delay into a running absolute time. Split out from the old
-   [resolve_times] so union = common-harmony's phase 1 can compute every
-   layer's group timestamps *before* HARMONY has run (needed to merge-sort
-   across layers - see [resolve_common_harmony_merged]), while s=0/s=2
-   still convert straight through to entries via [resolve_times] below. *)
-let timed_groups_of (groups : (entrydelay * proto list) list) :
-    (float * entrydelay * proto list) list =
-  let _, timed =
-    List.fold_left
-      (fun (t, acc) (ed, protos) ->
-        let (Entrydelay edf) = ed in
-        (t +. edf, (t, ed, protos) :: acc))
-      (0.0, []) groups
-  in
-  List.rev timed
+(* One chord (or rest) of a layer, placed in time but not yet turned into an
+   [entry]. Every union mode passes through this shape: REST is inserted
+   into it, and union = common-harmony merges every layer's groups into one
+   timeline to resolve HARMONY across them (see
+   [resolve_common_harmony_merged]). *)
+type timed_group = {
+  layer_idx : int;
+  (* Position within its own layer: the sort key for the common-harmony
+     merge and split, renumbered whenever REST splices a rest in. *)
+  layer_seq : int;
+  (* The id the final [entry] will carry. Unlike [layer_seq] it is assigned
+     once and never renumbered: [Resolved n] for a resolved group,
+     [RestBefore n] for a rest (see [Debug_log.entry_seq]). *)
+  debug_seq : Debug_log.entry_seq;
+  start_time : float;
+  delay : entrydelay;
+  protos : proto list; (* [] for a rest *)
+}
 
-(* Harmony-dependent: every proto in [timed] must already be fully resolved
-   (every field [Some]) - see [notes_of_proto]'s asserts. [seq] (this
-   layer's own position in its pre-rest generation order) is assigned here,
-   once, via the same [List.mapi] index [Debug_log.entry_seq]'s [Resolved]
-   case is built from - it is never recomputed after this, even once REST
-   splices rests in around these entries (see [Debug_log.entry_seq]). *)
-let entries_of_timed_groups ~variant ~layer
-    (timed : (float * entrydelay * proto list) list) : entry list =
-  timed
-  |> List.mapi (fun seq (t, ed, protos) ->
-      entry_of_group ~variant ~layer ~seq:(Debug_log.Resolved seq) t ed protos)
+(* Places one layer's groups in time by summing their entry delays. *)
+let timed_groups_of ~layer_idx (groups : (entrydelay * proto list) list) =
+  groups
+  |> List.mapi (fun seq group -> (seq, group))
+  |> List.fold_left_map
+       (fun time (seq, (delay, protos)) ->
+         let (Entrydelay d) = delay in
+         ( time +. d,
+           {
+             layer_idx;
+             layer_seq = seq;
+             debug_seq = Debug_log.Resolved seq;
+             start_time = time;
+             delay;
+             protos;
+           } ))
+       0.0
+  |> snd
 
-let resolve_times ~variant ~layer (groups : (entrydelay * proto list) list) :
-    entry list =
-  groups |> timed_groups_of |> entries_of_timed_groups ~variant ~layer
+let entry_of_timed_group ~variant g =
+  entry_of_group ~variant ~layer:g.layer_idx ~seq:g.debug_seq g.start_time
+    g.delay g.protos
 
 (* ---- REST (EMR-3 7.4) ----
-   A standalone post-processing pass, run once per layer after every other
-   parameter is already resolved (never part of [hierarchy] - see
-   [rest_mode]). The search is a single left-to-right walk over that
-   layer's ORIGINAL, no-rest entries: a running [shift] (total silence
-   decided-on so far) is added to each original entry's own [time] when
-   checking it against the search, but no original entry is ever actually
-   moved during the walk. Only [apply_rest_insertions], at the very end,
-   builds the real rest-bearing list with every downstream entry's true
-   final shifted time - see the plan's own "searched-for against the
-   original timeline" design note. *)
+   A standalone pass, run once per layer after every other parameter except
+   (under union = common-harmony) HARMONY is resolved - REST is never part of
+   [hierarchy] (see [rest_mode]). The search is a single left-to-right walk
+   over the layer's ORIGINAL, rest-free groups: a running [shift] (total
+   silence decided on so far) is added to each group's own time when
+   checking it against the search, but no group is actually moved during
+   the walk. Only [apply_rest_insertions], at the very end, builds the real
+   list, with every later group shifted to its final time. *)
 
-(* The minimal shape the search needs - both [entry] and
-   [common_harmony_group] adapt down to this, so the algorithm itself
-   doesn't depend on either. *)
+(* The minimal shape the search needs. *)
 type rest_target = { time : float; sustain_until : float }
 
 type rest_insertion = {
@@ -2128,116 +1532,75 @@ let compute_rest_insertions ~variant ~layer ~variant_duration
       in
       loop 0 0.0 0.0 neg_infinity [] dstate
 
-(* Splices [insertions] (strictly increasing [before_index]) into [elems],
-   producing the real final list: every element from [elems] carries its
-   true shifted time, and each rest sits immediately before the element it
-   was found in front of. Generic in ['a] so both adapters below (entry /
-   common_harmony_group) can share it. [mk_rest] receives [before_index] so
-   the rest it builds can identify itself as [Debug_log.RestBefore
-   before_index] - the resolved entry it precedes never gets renumbered by
-   this splice (see [Debug_log.entry_seq]), so that reference stays valid
-   forever. *)
-let apply_rest_insertions ~(shift_time : float -> 'a -> 'a)
-    ~(mk_rest : before:int -> time:float -> duration:float -> 'a)
-    (insertions : rest_insertion list) (elems : 'a array) : 'a list =
-  let n = Array.length elems in
+(* Splices [insertions] (strictly increasing [before_index]) into [groups]:
+   every group is shifted by the silence inserted before it, and each rest
+   sits immediately before the group it was found in front of. A rest is
+   identified as [RestBefore before_index]: the group it precedes is never
+   renumbered (see [Debug_log.entry_seq]), so that reference stays valid.
+   [layer_seq] is then renumbered to the new positions. *)
+let apply_rest_insertions ~layer_idx (insertions : rest_insertion list)
+    (groups : timed_group array) : timed_group list =
+  let shifted shift g = { g with start_time = g.start_time +. shift } in
+  let rest ~before ~time ~duration =
+    {
+      layer_idx;
+      layer_seq = 0;
+      debug_seq = Debug_log.RestBefore before;
+      start_time = time;
+      delay = Entrydelay duration;
+      protos = [];
+    }
+  in
+  let n = Array.length groups in
   let rec pass_through i limit shift acc =
     if i >= limit then acc
-    else pass_through (i + 1) limit shift (shift_time shift elems.(i) :: acc)
+    else pass_through (i + 1) limit shift (shifted shift groups.(i) :: acc)
   in
   let rec go idx shift insertions acc =
     match insertions with
-    | { before_index; rest_time; rest_duration } :: rest ->
+    | { before_index; rest_time; rest_duration } :: rest_insertions ->
         let acc = pass_through idx before_index shift acc in
         let acc =
-          mk_rest ~before:before_index ~time:rest_time ~duration:rest_duration
+          rest ~before:before_index ~time:rest_time ~duration:rest_duration
           :: acc
         in
-        go before_index (shift +. rest_duration) rest acc
+        go before_index (shift +. rest_duration) rest_insertions acc
     | [] -> List.rev (pass_through idx n shift acc)
   in
-  go 0 0.0 insertions []
+  go 0 0.0 insertions [] |> List.mapi (fun seq g -> { g with layer_seq = seq })
 
-(* ---- Adapter A: [entry list] (for [Union] and [NoUnionPerLayer]) ---- *)
-
-let rest_target_of_entry (e : entry) : rest_target =
-  let max_dur =
-    e.notes
-    |> List.fold_left
-         (fun acc (n : note) ->
-           let (Duration d) = n.duration in
-           Float.max acc d)
-         0.0
-  in
-  { time = e.time; sustain_until = e.time +. max_dur }
-
-(* Every note in [e.notes] was already stamped with its own absolute [time]
-   when the entry was first built (see [entry_of_group]) - long before
-   REST ever runs - so shifting the entry's own [time] alone would leave
-   each note's [time] stale. Both matter downstream: [Midi_export] and the
-   note-level score rows read [note.time] directly, never [entry.time]. *)
-let shift_entry_time shift (e : entry) : entry =
+let rest_target_of_group g =
   {
-    e with
-    time = e.time +. shift;
-    notes =
-      e.notes |> List.map (fun (n : note) -> { n with time = n.time +. shift });
+    time = g.start_time;
+    sustain_until = g.start_time +. longest_duration g.protos;
   }
 
-let mk_rest_entry ~variant ~layer ~before ~time ~duration : entry =
-  {
-    time;
-    entrydelay = duration;
-    notes = [];
-    instrument = None;
-    performance = None;
-    dynamic = None;
-    duration = Some (Duration duration);
-    pitch = None;
-    is_rest = true;
-    id = { Debug_log.variant; layer; seq = Debug_log.RestBefore before };
-  }
-
-(* [n] (for a possible TENDENCY window) uses this layer's own current entry
-   count as a stand-in - the true rest count is only known after running,
-   and the manual already treats TENDENCY as not a sensible REST order
-   anyway. *)
-let insert_rests_entries ~variant ~layer ~variant_duration ~rest_mode ~rest_arr
-    ~rest_principle (continuing : continuing_state) (entries : entry list) :
-    entry list * continuing_state =
-  match rest_mode with
-  | RestOff -> (entries, continuing)
+(* Inserts one layer's rests. [n] (for a possible TENDENCY window) is the
+   layer's own group count: the true number of rests is only known after
+   running, and the manual already treats TENDENCY as not a sensible REST
+   order anyway. *)
+let insert_rests ~variant ~(cfg : structure_formula) ~layer_idx ~rest_arr
+    (continuing : continuing_state) (groups : timed_group list) =
+  match cfg.rest_mode with
+  | RestOff -> (continuing, groups)
   | RestBeforeSoundEntry _ | RestBeforeGeneralEntry _ ->
-      let n = List.length entries in
       let rest_state =
-        continue_or_restart ~principle:rest_principle ~n
-          ~last_arr:continuing.rest_last_arr ~arr:rest_arr continuing.rest_state
+        continue_or_restart ~principle:cfg.rest_principle
+          ~n:(List.length groups) ~last_arr:continuing.rest_last_arr
+          ~arr:rest_arr continuing.rest_state
       in
-      let targets = entries |> List.map rest_target_of_entry |> Array.of_list in
-      let insertions, rest_state' =
-        compute_rest_insertions ~variant ~layer ~variant_duration ~rest_mode
+      let targets = groups |> List.map rest_target_of_group |> Array.of_list in
+      let insertions, rest_state =
+        compute_rest_insertions ~variant ~layer:layer_idx
+          ~variant_duration:cfg.variant_duration ~rest_mode:cfg.rest_mode
           ~targets rest_state
       in
-      let entries' =
-        apply_rest_insertions ~shift_time:shift_entry_time
-          ~mk_rest:(mk_rest_entry ~variant ~layer)
-          insertions (Array.of_list entries)
-      in
-      ( entries',
-        { continuing with rest_state = rest_state'; rest_last_arr = rest_arr }
-      )
+      ( { continuing with rest_state; rest_last_arr = rest_arr },
+        apply_rest_insertions ~layer_idx insertions (Array.of_list groups) )
 
-(* Builds [states0] (continuing every parameter's own selection cycle across
-   layers exactly as before) and dispatches to the right density's resolver,
-   returning the still-un-timed [groups] shape. Shared by
-   [calculate_layer_hierarchical] (s=0/s=2, timed and converted to entries
-   immediately) and [calculate_layer_common_harmony_phase1] (union =
-   common-harmony/s=1, timed but harmony deliberately left unresolved - see
-   there). *)
-(* Reports, once per layer per generic parameter, whether [continue_or_restart]
-   is about to continue that parameter's existing draw cycle or start a fresh
-   one - a fact about *this layer's own resolution*, not any one entry within
-   it (see [Debug_log.event]'s [Continuation]). *)
+(* Reports, once per layer per parameter, whether [continue_or_restart] is
+   about to continue that parameter's selection cycle or start a fresh one
+   (see [Debug_log.event]'s [Continuation]). *)
 let continue_or_restart_debug ~variant ~layer ~param ~principle ~n ~last_arr
     ~arr state =
   if !Debug_log.enabled then
@@ -2246,304 +1609,144 @@ let continue_or_restart_debug ~variant ~layer ~param ~principle ~n ~last_arr
          { variant; layer; param; continued = last_arr = arr });
   continue_or_restart ~principle ~n ~last_arr ~arr state
 
-let resolve_layer_groups ~variant ~layer ~n_events ~variant_n_events ~hierarchy
-    ~instr_arr ~instr_principle ~ed_arr ~ed_principle ~perf_arr ~perf_principle
-    ~perf_mode ~dyn_arr ~dyn_principle ~dyn_mode ~dur_arr ~dur_principle
-    ~dur_relation ~reg_arr ~reg_principle ~reg_mode ~density
-    (continuing : continuing_state) :
-    (entrydelay * proto list) list * continuing_state =
-  let states0 =
-    {
-      instr_state =
-        continue_or_restart_debug ~variant ~layer ~param:Debug_log.PIns
-          ~principle:instr_principle ~n:variant_n_events
-          ~last_arr:continuing.instr_last_arr ~arr:instr_arr
-          continuing.instr_state;
-      ed_state =
-        continue_or_restart_debug ~variant ~layer ~param:Debug_log.PEnt
-          ~principle:ed_principle ~n:variant_n_events
-          ~last_arr:continuing.ed_last_arr ~arr:ed_arr continuing.ed_state;
-      perf_state =
-        continue_or_restart_debug ~variant ~layer ~param:Debug_log.PPer
-          ~principle:perf_principle ~n:variant_n_events
-          ~last_arr:continuing.perf_last_arr ~arr:perf_arr continuing.perf_state;
-      dyn_state =
-        continue_or_restart_debug ~variant ~layer ~param:Debug_log.PDyn
-          ~principle:dyn_principle ~n:variant_n_events
-          ~last_arr:continuing.dyn_last_arr ~arr:dyn_arr continuing.dyn_state;
-      dur_state =
-        continue_or_restart_debug ~variant ~layer ~param:Debug_log.PDur
-          ~principle:dur_principle ~n:variant_n_events
-          ~last_arr:continuing.dur_last_arr ~arr:dur_arr continuing.dur_state;
-      reg_state =
-        continue_or_restart_debug ~variant ~layer ~param:Debug_log.PReg
-          ~principle:reg_principle ~n:variant_n_events
-          ~last_arr:continuing.reg_last_arr ~arr:reg_arr continuing.reg_state;
-      har_state = continuing.har_state;
-      (* REST never enters this fold (see [continuing_state.rest_state]) -
-         pure pass-through so this record literal stays exhaustive. *)
-      rest_state = continuing.rest_state;
-      rest_last_arr = continuing.rest_last_arr;
-      instr_arr = Array.map value_from_element instr_arr;
-      instr_last_arr = instr_arr;
-      ed_last_arr = ed_arr;
-      perf_last_arr = perf_arr;
-      dyn_last_arr = dyn_arr;
-      dur_last_arr = dur_arr;
-      reg_last_arr = reg_arr;
-    }
-  in
-  match density with
-  | InstrumentDensity ->
-      resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy
-        ~perf_mode ~dyn_mode ~dur_relation ~reg_mode states0
-  | Autonomous { low; high; selection_principle } ->
-      resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~perf_mode
-        ~dyn_mode ~dur_relation ~reg_mode ~low ~high ~selection_principle
-        states0
-  | ChordDensity ->
-      resolve_layer_chord_density ~variant ~layer ~n_events ~hierarchy
-        ~perf_mode ~dyn_mode ~dur_relation ~reg_mode states0
-
-let calculate_layer_hierarchical ~variant ~layer ~n_events ~variant_n_events
-    ~hierarchy ~instr_arr ~instr_principle ~ed_arr ~ed_principle ~perf_arr
-    ~perf_principle ~perf_mode ~dyn_arr ~dyn_principle ~dyn_mode ~dur_arr
-    ~dur_principle ~dur_relation ~reg_arr ~reg_principle ~reg_mode ~density
-    (continuing : continuing_state) =
-  let groups, states' =
-    resolve_layer_groups ~variant ~layer ~n_events ~variant_n_events ~hierarchy
-      ~instr_arr ~instr_principle ~ed_arr ~ed_principle ~perf_arr
-      ~perf_principle ~perf_mode ~dyn_arr ~dyn_principle ~dyn_mode ~dur_arr
-      ~dur_principle ~dur_relation ~reg_arr ~reg_principle ~reg_mode ~density
-      continuing
-  in
-  (resolve_times ~variant ~layer groups, states')
-
-(* ---- union = common-harmony (EMR-3 6.2's "s=1"): merge every layer's
-   entries into one true-chronological timeline and run HARMONY exactly
-   once across it, instead of once per layer. ---- *)
-
-(* One entry point (group), tagged for the merge/harmonize/split pipeline
-   common-harmony needs. [ch_layer]/[ch_seq] are pure bookkeeping (never a
-   musical property) so the final per-layer split doesn't have to rely on
-   subtle stable-sort-preserves-input-order reasoning to be obviously
-   correct. *)
-type common_harmony_group = {
-  ch_layer : int;
-  ch_seq : int;
-  (* this group's position within its own layer's own
-                   chronological sequence, before merging *)
-  (* [Debug_log.entry_id]'s [seq] this group will carry once
-     [split_by_layer] converts it to an [entry] - unlike [ch_seq] (a pure
-     sort key, renumbered whenever REST splices a rest into this sequence,
-     see [insert_rests_common_harmony_layer]), this is assigned exactly
-     once and never touched again: [Resolved n] for a genuinely resolved
-     group, [RestBefore n] for a spliced-in rest (see
-     [mk_rest_common_harmony_group]). *)
-  ch_debug_seq : Debug_log.entry_seq;
-  ch_time : float;
-  ch_entrydelay : entrydelay;
-  ch_protos : proto list; (* harmony NOT yet resolved on any of these *)
+(* Everything one layer draws from: one group of each parameter's ensemble
+   (with union, a single layer holds every group). *)
+type layer_input = {
+  instruments : instrument element array;
+  entrydelays : entrydelay element array;
+  performances : Performance.t element array;
+  dynamics : Dynamic.t element array;
+  durations : duration element array;
+  registers : register element array;
+  rests : duration element array;
 }
 
-(* Resolves one layer's hierarchy in full EXCEPT harmony (filtered out of
-   [hierarchy] before it ever reaches [resolve_layer_groups] - this is what
-   makes every other parameter resolve independently per layer, exactly as
-   s=2 does, while leaving HARMONY for the later merged pass). Since [Har]
-   never runs here, [continuing.har_state] passes through this layer's own
-   fold completely untouched - only instr/ed/perf/dyn/dur/reg state actually
-   advance, exactly mirroring how s=2 already threads those six across
-   layers. Neither [resolve_layer_instrument_density] nor
-   [resolve_layer_autonomous] has any special-cased dependency on [Har]'s
-   *presence* in [hierarchy] beyond folding over whatever elements are
-   actually there, so passing a [Har]-filtered hierarchy in naturally and
-   correctly excludes [Har]'s fold step from every sub-pick. *)
-(* [density]'s type - [common_harmony_density], not the general
-   [vertical_density] - is what actually keeps CHORD density out of this
-   pipeline: there is no [ChordDensity] case to handle here, so nothing
-   needs to assert its absence (contrast [resolve_harmony]'s [HarChord]
-   arm, which still has to, since [resolve_step] takes the general
-   [hierarchy_elem] hierarchy and can't rule Har out of it by its own
-   type). CHORD's own harmony resolution ([chord_next]) is a single-pass,
-   whole-group mechanism fundamentally incompatible with a deferred,
-   cross-layer merge in any case. *)
-let calculate_layer_common_harmony_phase1 ~variant ~layer_idx ~n_events
-    ~variant_n_events ~hierarchy ~instr_arr ~instr_principle ~ed_arr
-    ~ed_principle ~perf_arr ~perf_principle ~perf_mode ~dyn_arr ~dyn_principle
-    ~dyn_mode ~dur_arr ~dur_principle ~dur_relation ~reg_arr ~reg_principle
-    ~reg_mode ~(density : common_harmony_density)
-    (continuing : continuing_state) :
-    common_harmony_group list * continuing_state =
-  let hierarchy_no_har = List.filter (fun e -> e <> Har) hierarchy in
-  let groups, states' =
-    resolve_layer_groups ~variant ~layer:layer_idx ~n_events ~variant_n_events
-      ~hierarchy:hierarchy_no_har ~instr_arr ~instr_principle ~ed_arr
-      ~ed_principle ~perf_arr ~perf_principle ~perf_mode ~dyn_arr ~dyn_principle
-      ~dyn_mode ~dur_arr ~dur_principle ~dur_relation ~reg_arr ~reg_principle
-      ~reg_mode
-      ~density:(vertical_density_of_common_harmony_density density)
-      continuing
+let modes_of (cfg : structure_formula) =
+  {
+    perf_mode = cfg.performance_mode;
+    dyn_mode = cfg.dynamics_mode;
+    dur_relation = cfg.duration_relation_mode;
+    reg_mode = cfg.register_mode;
+  }
+
+(* Resolves one layer's chords with the right density mode, placed in time.
+   Each parameter continues its selection cycle from the previous layer if
+   it draws from the same group, and restarts otherwise (see
+   [continue_or_restart]). *)
+let resolve_layer ~variant ~layer_idx ~n_events ~variant_n_events ~hierarchy
+    (cfg : structure_formula) (continuing : continuing_state)
+    (input : layer_input) =
+  let restart param principle ~last_arr ~arr state =
+    continue_or_restart_debug ~variant ~layer:layer_idx ~param ~principle
+      ~n:variant_n_events ~last_arr ~arr state
   in
-  let tagged =
-    timed_groups_of groups
-    |> List.mapi (fun seq (t, ed, protos) ->
-        {
-          ch_layer = layer_idx;
-          ch_seq = seq;
-          ch_debug_seq = Debug_log.Resolved seq;
-          ch_time = t;
-          ch_entrydelay = ed;
-          ch_protos = protos;
-        })
+  (* This order (register first, instrument last) is the order these were
+     always drawn in. It matters: a restart can consume random numbers. *)
+  let reg_state =
+    restart PReg cfg.register_principle ~last_arr:continuing.reg_last_arr
+      ~arr:input.registers continuing.reg_state
   in
-  (tagged, states')
+  let dur_state =
+    restart PDur cfg.duration_principle ~last_arr:continuing.dur_last_arr
+      ~arr:input.durations continuing.dur_state
+  in
+  let dyn_state =
+    restart PDyn cfg.dynamics_principle ~last_arr:continuing.dyn_last_arr
+      ~arr:input.dynamics continuing.dyn_state
+  in
+  let perf_state =
+    restart PPer cfg.performance_principle ~last_arr:continuing.perf_last_arr
+      ~arr:input.performances continuing.perf_state
+  in
+  let ed_state =
+    restart PEnt cfg.entrydelay_principle ~last_arr:continuing.ed_last_arr
+      ~arr:input.entrydelays continuing.ed_state
+  in
+  let instr_state =
+    restart PIns cfg.instrument_principle ~last_arr:continuing.instr_last_arr
+      ~arr:input.instruments continuing.instr_state
+  in
+  let states0 =
+    {
+      continuing with
+      instr_state;
+      ed_state;
+      perf_state;
+      dyn_state;
+      dur_state;
+      reg_state;
+      instr_arr = Array.map value_from_element input.instruments;
+      instr_last_arr = input.instruments;
+      ed_last_arr = input.entrydelays;
+      perf_last_arr = input.performances;
+      dyn_last_arr = input.dynamics;
+      dur_last_arr = input.durations;
+      reg_last_arr = input.registers;
+    }
+  in
+  let modes = modes_of cfg and layer = layer_idx in
+  let groups, states =
+    match cfg.density with
+    | InstrumentDensity ->
+        resolve_layer_instrument_density ~variant ~layer ~n_events ~hierarchy
+          ~modes states0
+    | Autonomous { low; high; selection_principle } ->
+        resolve_layer_autonomous ~variant ~layer ~n_events ~hierarchy ~modes
+          ~low ~high ~selection_principle states0
+    | ChordDensity ->
+        resolve_layer_chord_density ~variant ~layer ~n_events ~hierarchy ~modes
+          states0
+  in
+  (states, timed_groups_of ~layer_idx groups)
+
+(* ---- union = common-harmony (EMR-3 6.2's "s=1"): merge every layer's
+   groups into one true-chronological timeline and run HARMONY exactly once
+   across it, instead of once per layer. ---- *)
 
 (* Tie-break for simultaneous cross-layer entries (unspecified by the
    manual): sort by [(time, layer index, within-layer sequence number)]
    lexicographically - an explicit, total comparator, not a reliance on
    sort-stability behavior. *)
 let compare_common_harmony_groups a b =
-  match Float.compare a.ch_time b.ch_time with
+  match Float.compare a.start_time b.start_time with
   | 0 -> (
-      match compare a.ch_layer b.ch_layer with
-      | 0 -> compare a.ch_seq b.ch_seq
+      match compare a.layer_idx b.layer_idx with
+      | 0 -> compare a.layer_seq b.layer_seq
       | c -> c)
   | c -> c
 
-(* Merges every layer's phase-1 groups into one true-chronological-order
-   sequence and runs a SINGLE HARMONY pass across it, so one continuous
-   row/interval-matrix walk crosses layer boundaries in true time order
-   instead of restarting, or running once per layer. Outer fold walks
-   merged groups in true-time order; inner fold walks each group's own
-   protos (sub-picks) in their original within-group order - the same
-   granularity [resolve_step]'s [Har] case already used (once per proto,
-   not once per group). Threading the whole [continuing_state] (not just
-   [har_state]) through both folds is harmless: [resolve_harmony] only ever
-   changes [har_state], so every other field simply passes through
-   untouched. *)
-let resolve_common_harmony_merged
-    (per_layer_groups : common_harmony_group list list)
-    (continuing : continuing_state) :
-    common_harmony_group list * continuing_state =
+(* Merges every layer's groups into one chronological sequence and resolves
+   HARMONY once across it, so one continuous row/interval-matrix walk crosses
+   layer boundaries in true time order. Within a group, its instrument picks
+   are resolved in their original order. *)
+let resolve_common_harmony_merged (per_layer_groups : timed_group list list)
+    (continuing : continuing_state) : timed_group list * continuing_state =
   let merged =
     per_layer_groups |> List.concat |> List.sort compare_common_harmony_groups
   in
-  let states', merged_rev =
-    List.fold_left
-      (fun (states, acc) group ->
-        let states', protos_rev =
-          List.fold_left
-            (fun (states, protos_acc) proto ->
-              let states', proto' = resolve_harmony states proto in
-              (states', proto' :: protos_acc))
-            (states, []) group.ch_protos
-        in
-        (states', { group with ch_protos = List.rev protos_rev } :: acc))
-      (continuing, []) merged
+  let resolve_group_harmony states group =
+    let states, protos =
+      List.fold_left_map resolve_harmony states group.protos
+    in
+    (states, { group with protos })
   in
-  (List.rev merged_rev, states')
+  let states, merged =
+    List.fold_left_map resolve_group_harmony continuing merged
+  in
+  (merged, states)
 
-(* Restores each layer's own original declaration order (not the merged/
-   sorted order) by re-grouping on [ch_layer] and sorting each bucket by
-   [ch_seq], then converts each (now fully harmony-resolved) group to its
-   final [entry] - carrying over the [ch_debug_seq] assigned back in phase 1
-   (or at rest-splice time) as that entry's permanent id, untouched by
-   [ch_seq]'s own renumbering. *)
-let split_by_layer ~n_layers ~variant (merged : common_harmony_group list) :
+(* Restores each layer's own order (re-grouping on [layer_idx], sorting each
+   by [layer_seq]) and converts every group to its final [entry]. *)
+let split_by_layer ~n_layers ~variant (merged : timed_group list) :
     entry list list =
   let arr = Array.make n_layers [] in
-  List.iter (fun g -> arr.(g.ch_layer) <- g :: arr.(g.ch_layer)) merged;
+  List.iter (fun g -> arr.(g.layer_idx) <- g :: arr.(g.layer_idx)) merged;
   arr
-  |> Array.map (fun groups_rev ->
-      groups_rev
-      |> List.sort (fun a b -> compare a.ch_seq b.ch_seq)
-      |> List.map (fun g ->
-          entry_of_group ~variant ~layer:g.ch_layer ~seq:g.ch_debug_seq
-            g.ch_time g.ch_entrydelay g.ch_protos))
+  |> Array.map (fun groups ->
+      groups
+      |> List.sort (fun a b -> compare a.layer_seq b.layer_seq)
+      |> List.map (entry_of_timed_group ~variant))
   |> Array.to_list
-
-(* ---- Adapter B: [common_harmony_group list] (for [NoUnionCommonHarmony],
-   run between phase 1 and phase 2 - see [generate_score_hierarchical]). ---- *)
-
-let rest_target_of_common_harmony_group (g : common_harmony_group) : rest_target
-    =
-  let dur_of_note_value = function
-    | Shared (Duration d) -> d
-    | PerNote ds ->
-        ds |> List.fold_left (fun acc (Duration d) -> Float.max acc d) 0.0
-  in
-  let max_dur =
-    g.ch_protos
-    |> List.fold_left
-         (fun acc (p : proto) ->
-           match p.duration with
-           | None -> acc
-           | Some dv -> Float.max acc (dur_of_note_value dv))
-         0.0
-  in
-  { time = g.ch_time; sustain_until = g.ch_time +. max_dur }
-
-let shift_ch_group_time shift (g : common_harmony_group) =
-  { g with ch_time = g.ch_time +. shift }
-
-let mk_rest_common_harmony_group ~layer_idx ~before ~time ~duration :
-    common_harmony_group =
-  {
-    ch_layer = layer_idx;
-    ch_seq = 0 (* renumbered below, see [insert_rests_common_harmony_layer] *);
-    ch_debug_seq = Debug_log.RestBefore before;
-    ch_time = time;
-    ch_entrydelay = Entrydelay duration;
-    ch_protos = [];
-  }
-
-(* [ch_seq] MUST be renumbered after splicing - it's this layer's own
-   position in its pre-merge chronological sequence, consulted by both
-   [compare_common_harmony_groups]'s cross-layer tie-break and
-   [split_by_layer]'s restore-order sort; a spliced-in rest has no
-   "original" position, and every later group's own has shifted. *)
-let insert_rests_common_harmony_layer ~variant ~variant_duration ~rest_mode
-    ~rest_arr ~rest_principle ~layer_idx (continuing : continuing_state)
-    (groups : common_harmony_group list) :
-    common_harmony_group list * continuing_state =
-  match rest_mode with
-  | RestOff -> (groups, continuing)
-  | RestBeforeSoundEntry _ | RestBeforeGeneralEntry _ ->
-      let n = List.length groups in
-      let rest_state =
-        continue_or_restart ~principle:rest_principle ~n
-          ~last_arr:continuing.rest_last_arr ~arr:rest_arr continuing.rest_state
-      in
-      let targets =
-        groups |> List.map rest_target_of_common_harmony_group |> Array.of_list
-      in
-      let insertions, rest_state' =
-        compute_rest_insertions ~variant ~layer:layer_idx ~variant_duration
-          ~rest_mode ~targets rest_state
-      in
-      let spliced =
-        apply_rest_insertions ~shift_time:shift_ch_group_time
-          ~mk_rest:(mk_rest_common_harmony_group ~layer_idx)
-          insertions (Array.of_list groups)
-      in
-      let renumbered =
-        spliced |> List.mapi (fun seq g -> { g with ch_seq = seq })
-      in
-      ( renumbered,
-        { continuing with rest_state = rest_state'; rest_last_arr = rest_arr }
-      )
-
-let zip6 a b c d e f =
-  List.map2
-    (fun (x, y) (z, (w, (v, u))) -> (x, y, z, w, v, u))
-    (List.combine a b)
-    (List.combine c (List.combine d (List.combine e f)))
-
-let zip7 a b c d e f g =
-  List.map2
-    (fun (x, y) (z, (w, (v, (u, t)))) -> (x, y, z, w, v, u, t))
-    (List.combine a b)
-    (List.combine c (List.combine d (List.combine e (List.combine f g))))
 
 (* TENDENCY's window schedule is scoped to one variant by definition (EMR-3
    p.47: its "number of results" is the total for "the given variant") -
@@ -2605,198 +1808,97 @@ let start_new_variant ~variant ~variant_n_events (continuing : continuing_state)
       | (HarRow _ | HarInterval _) as other -> other);
   }
 
-let generate_score_hierarchical ~variant ~variant_duration ~instrument_ensemble
-    ~instrument_principle ~entry_delay_ensemble ~entry_delay_principle
-    ~perf_ensemble ~perf_principle ~perf_mode ~dyn_ensemble ~dyn_principle
-    ~dyn_mode ~dur_ensemble ~dur_principle ~dur_relation ~reg_ensemble
-    ~reg_principle ~reg_mode ~rest_ensemble ~rest_principle ~rest_mode ~union
-    ~hierarchy ~density (continuing : continuing_state) =
-  match union with
-  | Union ->
-      let entr_arr = ensemble_values_union entry_delay_ensemble in
-      let instr_arr = ensemble_values_union instrument_ensemble in
-      let perf_arr = ensemble_values_union perf_ensemble in
-      let dyn_arr = ensemble_values_union dyn_ensemble in
-      let dur_arr = ensemble_values_union dur_ensemble in
-      let reg_arr = ensemble_values_union reg_ensemble in
-      let rest_arr = ensemble_values_union rest_ensemble in
-      let n_events =
-        calculate_number_of_events variant_duration entry_delay_principle
-          entr_arr
-      in
-      let _ = Printf.printf "estimated events: %d\n" n_events in
-      let continuing =
-        start_new_variant ~variant ~variant_n_events:n_events continuing
-      in
-      let entries, continuing' =
-        calculate_layer_hierarchical ~variant ~layer:0 ~n_events
-          ~variant_n_events:n_events ~hierarchy ~instr_arr
-          ~instr_principle:instrument_principle ~ed_arr:entr_arr
-          ~ed_principle:entry_delay_principle ~perf_arr ~perf_principle
-          ~perf_mode ~dyn_arr ~dyn_principle ~dyn_mode ~dur_arr ~dur_principle
-          ~dur_relation ~reg_arr ~reg_principle ~reg_mode ~density continuing
-      in
-      let entries', continuing'' =
-        insert_rests_entries ~variant ~layer:0 ~variant_duration ~rest_mode
-          ~rest_arr ~rest_principle continuing' entries
-      in
-      ([ entries' ], continuing'')
-  | NoUnionPerLayer ->
-      let instr_arrays = ensemble_values_no_union instrument_ensemble in
-      let entr_arrays = ensemble_values_no_union entry_delay_ensemble in
-      let perf_arrays = ensemble_values_no_union perf_ensemble in
-      let dyn_arrays = ensemble_values_no_union dyn_ensemble in
-      let dur_arrays = ensemble_values_no_union dur_ensemble in
-      let reg_arrays = ensemble_values_no_union reg_ensemble in
-      let rest_arrays = ensemble_values_no_union rest_ensemble in
-      let layer_inputs =
-        zip7 instr_arrays entr_arrays perf_arrays dyn_arrays dur_arrays
-          reg_arrays rest_arrays
-      in
-      (* TENDENCY's window schedule is sized from the whole variant's total
-         event count (EMR-3 p.47: "N = number of time-points in variant"),
-         not any one layer's own - computed once, up front, and reused for
-         every layer's [Tendency]-tagged field via [continue_or_restart]. *)
-      let variant_n_events =
-        layer_inputs
-        |> List.fold_left
-             (fun acc (_, entr_arr, _, _, _, _, _) ->
-               acc
-               + calculate_number_of_events variant_duration
-                   entry_delay_principle entr_arr)
-             0
-      in
-      let continuing =
-        start_new_variant ~variant ~variant_n_events continuing
-      in
-      let continuing', layers =
-        layer_inputs
-        |> List.mapi (fun i x -> (i, x))
-        |> List.fold_left_map
-             (fun continuing
-                  ( layer,
-                    ( instr_arr,
-                      entr_arr,
-                      perf_arr,
-                      dyn_arr,
-                      dur_arr,
-                      reg_arr,
-                      rest_arr ) ) ->
-               let n_events =
-                 calculate_number_of_events variant_duration
-                   entry_delay_principle entr_arr
-               in
-               let _ = Printf.printf "\nestimated events: %d " n_events in
-               let entries, continuing' =
-                 calculate_layer_hierarchical ~variant ~layer ~n_events
-                   ~variant_n_events ~hierarchy ~instr_arr
-                   ~instr_principle:instrument_principle ~ed_arr:entr_arr
-                   ~ed_principle:entry_delay_principle ~perf_arr ~perf_principle
-                   ~perf_mode ~dyn_arr ~dyn_principle ~dyn_mode ~dur_arr
-                   ~dur_principle ~dur_relation ~reg_arr ~reg_principle
-                   ~reg_mode ~density continuing
-               in
-               let entries', continuing'' =
-                 insert_rests_entries ~variant ~layer ~variant_duration
-                   ~rest_mode ~rest_arr ~rest_principle continuing' entries
-               in
-               (continuing'', entries'))
-             continuing
-      in
-      (layers, continuing')
-  | NoUnionCommonHarmony ->
-      let density =
-        match common_harmony_density_of_vertical_density density with
-        | Some d -> d
-        | None ->
-            (* structure_formula.ml's own
-               [common_harmony_chord_consistency_errors] already rejects
-               CHORD density paired with union = common-harmony at
-               formula-load time - reaching [None] here would mean that
-               validation was bypassed or weakened, not a case this code
-               needs to handle gracefully. *)
-            assert false
-      in
-      let instr_arrays = ensemble_values_no_union instrument_ensemble in
-      let entr_arrays = ensemble_values_no_union entry_delay_ensemble in
-      let perf_arrays = ensemble_values_no_union perf_ensemble in
-      let dyn_arrays = ensemble_values_no_union dyn_ensemble in
-      let dur_arrays = ensemble_values_no_union dur_ensemble in
-      let reg_arrays = ensemble_values_no_union reg_ensemble in
-      let rest_arrays = ensemble_values_no_union rest_ensemble in
-      let layer_inputs =
-        zip6 instr_arrays entr_arrays perf_arrays dyn_arrays dur_arrays
-          reg_arrays
-      in
-      let variant_n_events =
-        layer_inputs
-        |> List.fold_left
-             (fun acc (_, entr_arr, _, _, _, _) ->
-               acc
-               + calculate_number_of_events variant_duration
-                   entry_delay_principle entr_arr)
-             0
-      in
-      let continuing =
-        start_new_variant ~variant ~variant_n_events continuing
-      in
-      (* Phase 1: every layer resolves everything EXCEPT harmony,
-         independently - [har_state] passes through this whole fold
-         untouched (only instr/ed/perf/dyn/dur/reg state actually advance
-         per layer). *)
-      let continuing_after_phase1, per_layer_groups =
-        layer_inputs
-        |> List.mapi (fun i x -> (i, x))
-        |> List.fold_left_map
-             (fun continuing
-                  ( layer_idx,
-                    (instr_arr, entr_arr, perf_arr, dyn_arr, dur_arr, reg_arr)
-                  ) ->
-               let n_events =
-                 calculate_number_of_events variant_duration
-                   entry_delay_principle entr_arr
-               in
-               let groups, continuing' =
-                 calculate_layer_common_harmony_phase1 ~variant ~layer_idx
-                   ~n_events ~variant_n_events ~hierarchy ~instr_arr
-                   ~instr_principle:instrument_principle ~ed_arr:entr_arr
-                   ~ed_principle:entry_delay_principle ~perf_arr ~perf_principle
-                   ~perf_mode ~dyn_arr ~dyn_principle ~dyn_mode ~dur_arr
-                   ~dur_principle ~dur_relation ~reg_arr ~reg_principle
-                   ~reg_mode ~density continuing
-               in
-               (continuing', groups))
-             continuing
-      in
-      (* REST (EMR-3 7.4): runs per layer, after phase 1 but before phase 2's
-         merge - "REST at last place but one, HARMONY last" under common
-         harmony (this is the whole reason REST needs its own pipeline seam
-         here rather than living inside phase 1's own per-layer fold). *)
-      let continuing_after_rest, per_layer_groups_rested =
-        List.combine per_layer_groups rest_arrays
-        |> List.mapi (fun i x -> (i, x))
-        |> List.fold_left_map
-             (fun continuing (layer_idx, (groups, rest_arr)) ->
-               let groups', continuing' =
-                 insert_rests_common_harmony_layer ~variant ~variant_duration
-                   ~rest_mode ~rest_arr ~rest_principle ~layer_idx continuing
-                   groups
-               in
-               (continuing', groups'))
-             continuing_after_phase1
-      in
-      (* Phase 2: merge every layer's groups into one true-chronological
-         sequence and run HARMONY exactly once across it. *)
-      let merged_with_harmony, continuing_final =
-        resolve_common_harmony_merged per_layer_groups_rested
-          continuing_after_rest
-      in
-      (* Phase 3: split back apart into each layer's own original order. *)
-      let layers =
-        split_by_layer ~n_layers:(List.length layer_inputs) ~variant
-          merged_with_harmony
-      in
-      (layers, continuing_final)
+(* Splits each parameter's ensemble for one variant into layers: one layer
+   per group without union; with union a single layer holding every group.
+   EMR-3 p.130-132: an uncombined parameter draws a fresh group per layer. *)
+let layer_inputs (cfg : structure_formula) ~instruments ~entrydelays
+    ~performances ~dynamics ~durations ~registers ~rests =
+  let split ensemble =
+    Array.of_list
+      (match cfg.union with
+      | Union -> [ ensemble_values_union ensemble ]
+      | NoUnionPerLayer | NoUnionCommonHarmony ->
+          ensemble_values_no_union ensemble)
+  in
+  let instruments = split instruments
+  and entrydelays = split entrydelays
+  and performances = split performances
+  and dynamics = split dynamics
+  and durations = split durations
+  and registers = split registers
+  and rests = split rests in
+  List.init (Array.length instruments) (fun i ->
+      {
+        instruments = instruments.(i);
+        entrydelays = entrydelays.(i);
+        performances = performances.(i);
+        dynamics = dynamics.(i);
+        durations = durations.(i);
+        registers = registers.(i);
+        rests = rests.(i);
+      })
+
+(* One variant: every layer resolved, its rests inserted, and harmony
+   resolved - per layer, or once across all layers under
+   union = common-harmony. *)
+let generate_variant ~variant (cfg : structure_formula)
+    (layers : layer_input list) (continuing : continuing_state) =
+  (* The number of events is estimated from the entry delays. TENDENCY's
+     window schedule is sized from the whole variant's count (EMR-3 p.47: "N
+     = number of time-points in variant"). Without union, each layer's own
+     count is estimated again just before it is resolved. For a TENDENCY
+     entry-delay order the estimate is sampled (see [expected_value]), so
+     every estimate consumes random numbers and the two can differ slightly. *)
+  let estimate input =
+    calculate_number_of_events cfg.variant_duration cfg.entrydelay_principle
+      input.entrydelays
+  in
+  let variant_n_events, layer_n_events =
+    match (cfg.union, layers) with
+    | Union, [ input ] ->
+        let n = estimate input in
+        (n, fun _ -> n)
+    | _ ->
+        ( List.fold_left (fun acc input -> acc + estimate input) 0 layers,
+          estimate )
+  in
+  let continuing = start_new_variant ~variant ~variant_n_events continuing in
+  let common_harmony = cfg.union = NoUnionCommonHarmony in
+  (* Under common harmony, every layer is resolved without HARMONY, which is
+     resolved afterwards across all layers at once. *)
+  let hierarchy =
+    if common_harmony then List.filter (fun e -> e <> Har) cfg.hierarchy
+    else cfg.hierarchy
+  in
+  let layers = List.mapi (fun layer_idx input -> (layer_idx, input)) layers in
+  let resolve continuing (layer_idx, input) =
+    let n_events = layer_n_events input in
+    Printf.printf "estimated events: %d\n" n_events;
+    resolve_layer ~variant ~layer_idx ~n_events ~variant_n_events ~hierarchy cfg
+      continuing input
+  in
+  let add_rests continuing ((layer_idx, input), groups) =
+    insert_rests ~variant ~cfg ~layer_idx ~rest_arr:input.rests continuing
+      groups
+  in
+  if common_harmony then
+    (* REST runs after every layer is resolved but before HARMONY: "REST at
+       last place but one, HARMONY last". *)
+    let continuing, resolved = List.fold_left_map resolve continuing layers in
+    let continuing, rested =
+      List.fold_left_map add_rests continuing (List.combine layers resolved)
+    in
+    let merged, continuing = resolve_common_harmony_merged rested continuing in
+    (split_by_layer ~n_layers:(List.length layers) ~variant merged, continuing)
+  else
+    let resolve_with_rests continuing layer =
+      let continuing, groups = resolve continuing layer in
+      add_rests continuing (layer, groups)
+    in
+    let continuing, rested =
+      List.fold_left_map resolve_with_rests continuing layers
+    in
+    (List.map (List.map (entry_of_timed_group ~variant)) rested, continuing)
 
 let build_score cfg =
   Random.init cfg.seed;
@@ -2903,36 +2005,24 @@ let build_score cfg =
           cfg.rest_table cfg.rest_combination
   in
   let continuing0 = initial_continuing_state ~tr:cfg.tr cfg.harmony in
-  (* One [generate_score_hierarchical] call per variant, [continuing]
-     threaded from the last variant into the next exactly as it already
-     threads from layer to layer within one - the fresh start EMR-3 grants
-     only belongs to a genuinely new variant *group* (a new seed), never to
-     a variant within this one run. *)
+  (* One [generate_variant] call per variant, [continuing] threaded from the
+     last variant into the next exactly as it is threaded from layer to
+     layer within one - the fresh start EMR-3 grants only belongs to a
+     genuinely new variant *group* (a new seed), never to a variant within
+     this one run. *)
   let (_ : continuing_state), variants =
     List.fold_left_map
       (fun continuing v ->
-        let layers, continuing' =
-          generate_score_hierarchical ~variant:v
-            ~variant_duration:cfg.variant_duration
-            ~instrument_ensemble:instr_ensembles.(v)
-            ~instrument_principle:cfg.instrument_principle
-            ~entry_delay_ensemble:(ed_ensemble_for v)
-            ~entry_delay_principle:cfg.entrydelay_principle
-            ~perf_ensemble:(perf_ensemble_for v)
-            ~perf_principle:cfg.performance_principle
-            ~perf_mode:cfg.performance_mode ~dyn_ensemble:(dyn_ensemble_for v)
-            ~dyn_principle:cfg.dynamics_principle ~dyn_mode:cfg.dynamics_mode
-            ~dur_ensemble:(dur_ensemble_for v)
-            ~dur_principle:cfg.duration_principle
-            ~dur_relation:cfg.duration_relation_mode
-            ~reg_ensemble:(reg_ensemble_for v)
-            ~reg_principle:cfg.register_principle ~reg_mode:cfg.register_mode
-            ~rest_ensemble:(rest_ensemble_for v)
-            ~rest_principle:cfg.rest_principle ~rest_mode:cfg.rest_mode
-            ~union:cfg.union ~hierarchy:cfg.hierarchy ~density:cfg.density
-            continuing
+        let layers =
+          layer_inputs cfg ~instruments:instr_ensembles.(v)
+            ~entrydelays:(ed_ensemble_for v) ~performances:(perf_ensemble_for v)
+            ~dynamics:(dyn_ensemble_for v) ~durations:(dur_ensemble_for v)
+            ~registers:(reg_ensemble_for v) ~rests:(rest_ensemble_for v)
         in
-        (continuing', layers))
+        let layers, continuing =
+          generate_variant ~variant:v cfg layers continuing
+        in
+        (continuing, layers))
       continuing0
       (List.init cfg.n_variants (fun v -> v))
   in

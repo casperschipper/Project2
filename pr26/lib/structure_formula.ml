@@ -340,21 +340,34 @@ let mk_structure_formula ~seed ~variant_duration ~n_variants ~instr_list
     |> List.find_opt (fun (_, e) -> e = elem)
     |> Option.map fst
   in
-  let per_note_ordering_errors =
-    let needs_ins_first_always location elem =
+  let ins_ordering_errors =
+    let ins_relative_error ~when_ problem location elem =
       match (hierarchy_index Ins, hierarchy_index elem) with
-      | Some ins_i, Some elem_i when elem_i < ins_i ->
-          [
-            {
-              location;
-              severity = Severity.Error;
-              problem = PerNoteRequiresInsFirst;
-            };
-          ]
+      | Some ins_i, Some elem_i when when_ ~ins_i ~elem_i ->
+          [ { location; severity = Severity.Error; problem } ]
       | _ -> []
     in
+    let needs_ins_first_always =
+      ins_relative_error PerNoteRequiresInsFirst ~when_:(fun ~ins_i ~elem_i ->
+          elem_i < ins_i)
+    in
+    (* With autonomous or chord density one chord is played by several
+       instruments, so a per-chord value is decided once, before any of them
+       is picked, and then limits which instruments can join (see
+       [Score_generation.resolve_group]). Under instrument density there is
+       only one instrument per chord, so a per-chord parameter may sit on
+       either side of Ins. *)
+    let several_instruments_per_chord =
+      match density with
+      | InstrumentDensity -> false
+      | Autonomous _ | ChordDensity -> true
+    in
+    let per_chord_needs_ins_after =
+      ins_relative_error PerChordRequiresBeforeIns ~when_:(fun ~ins_i ~elem_i ->
+          several_instruments_per_chord && elem_i > ins_i)
+    in
     let needs_ins_first location elem = function
-      | PerChord -> []
+      | PerChord -> per_chord_needs_ins_after location elem
       | PerNote -> needs_ins_first_always location elem
     in
     let dur_note_mode =
@@ -430,9 +443,9 @@ let mk_structure_formula ~seed ~variant_duration ~n_variants ~instr_list
     hierarchy_errors @ chord_density_consistency_errors
     @ common_harmony_chord_consistency_errors @ common_harmony_hierarchy_errors
     @ combination_errors @ performance_membership_errors
-    @ dynamics_membership_errors @ ratio_coverage_errors
-    @ per_note_ordering_errors @ interval_matrix_warnings @ chord_table_errors
-    @ rest_combination_errors @ rest_ratio_coverage_errors
+    @ dynamics_membership_errors @ ratio_coverage_errors @ ins_ordering_errors
+    @ interval_matrix_warnings @ chord_table_errors @ rest_combination_errors
+    @ rest_ratio_coverage_errors
   in
   match
     List.partition

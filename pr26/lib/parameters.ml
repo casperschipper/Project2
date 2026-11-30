@@ -65,6 +65,7 @@ type problem =
   | ParseError of string
   | RatioAllBlocked of { row : int list }
   | PerNoteRequiresInsFirst
+  | PerChordRequiresBeforeIns
   | InvalidTr of int
   | InvalidRelativePitch of { n : int; tr : int }
   | InvalidTranspositionName of string
@@ -136,6 +137,10 @@ let display_problem p =
   | PerNoteRequiresInsFirst ->
       "this parameter is per-note: Ins must precede it in the hierarchy (chord \
        size isn't known until an instrument is picked)"
+  | PerChordRequiresBeforeIns ->
+      "this parameter is per-chord: with autonomous or chord density, Ins must \
+       come after it in the hierarchy (one chord is played by several \
+       instruments, and a shared value is chosen before any of them)"
   | InvalidTr n ->
       Printf.sprintf "tones-per-octave (tr) must be at least 1, got %d" n
   | InvalidRelativePitch { n; tr } ->
@@ -391,6 +396,7 @@ let problem_id = function
   | ParseError _ -> "parse-error"
   | RatioAllBlocked _ -> "ratio-all-blocked"
   | PerNoteRequiresInsFirst -> "per-note-requires-ins-first"
+  | PerChordRequiresBeforeIns -> "per-chord-requires-before-ins"
   | InvalidTr _ -> "invalid-tr"
   | InvalidRelativePitch _ -> "invalid-relative-pitch"
   | InvalidTranspositionName _ -> "invalid-transposition-name"
@@ -497,9 +503,10 @@ let json_of_problem_data p =
   | InvalidInstrumentName | InvalidChordSize | InvalidDensity _
   | InvalidPitchRange | InvalidRegister | DuplicateHierarchy
   | InstrumentDensityRequiresInsFirst | InvalidDurationRange _
-  | PerNoteRequiresInsFirst | EmptyChordTable | HarmonyRequiresHarFirst
-  | ChordPrincipleDensityMismatch | HarmonyRequiresHarLast
-  | ChordPrincipleCommonHarmonyMismatch | InvalidRestRange _ ->
+  | PerNoteRequiresInsFirst | PerChordRequiresBeforeIns | EmptyChordTable
+  | HarmonyRequiresHarFirst | ChordPrincipleDensityMismatch
+  | HarmonyRequiresHarLast | ChordPrincipleCommonHarmonyMismatch
+  | InvalidRestRange _ ->
       json_obj []
 
 (* [location] is emitted both as the structured segment list (which the GUI
@@ -873,30 +880,6 @@ type vertical_density =
   | Autonomous of autonomous_density
   | InstrumentDensity
   | ChordDensity
-
-(* Densities legal under union = common-harmony (EMR-3 6.2's "s=1"): every
-   [vertical_density] except [ChordDensity], which is structurally
-   incompatible with it (CHORD makes HARMONY the main parameter and
-   resolves it first, §9.2; common-harmony forces HARMONY to resolve last,
-   across a merged cross-layer timeline, §6.2) - already rejected at
-   formula-load time (see structure_formula.ml's
-   [common_harmony_chord_consistency_errors]). Kept as its own type so that
-   rejection also makes the pairing unrepresentable in
-   [Score_generation]'s own common-harmony pipeline, rather than resting on
-   an [assert false] several calls deep in code that has no direct view of
-   why it's safe. *)
-type common_harmony_density =
-  | CHAutonomous of autonomous_density
-  | CHInstrumentDensity
-
-let common_harmony_density_of_vertical_density = function
-  | Autonomous a -> Some (CHAutonomous a)
-  | InstrumentDensity -> Some CHInstrumentDensity
-  | ChordDensity -> None
-
-let vertical_density_of_common_harmony_density = function
-  | CHAutonomous a -> Autonomous a
-  | CHInstrumentDensity -> InstrumentDensity
 
 let mk_autonomous ~low ~high ~selection_principle =
   if low < 1 then Error (InvalidDensity DensityTooSmall)

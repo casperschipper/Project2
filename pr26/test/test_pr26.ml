@@ -275,6 +275,12 @@ let () =
 
 let build_interval_formula ~tr ~chordsize ~matrix_sexp ~forbidden_sexp
     ~density_sexp =
+  (* Instrument density needs Ins first; autonomous density needs the
+     per-chord parameters before Ins. *)
+  let hierarchy_sexp =
+    if density_sexp = "instrument-density" then "(Ins Reg Har Per Dyn Ent Dur)"
+    else "(Reg Per Dyn Ent Dur Ins Har)"
+  in
   let src =
     Printf.sprintf
       {|(structure-formula
@@ -320,11 +326,11 @@ let build_interval_formula ~tr ~chordsize ~matrix_sexp ~forbidden_sexp
     (duration (ensemble series) (order series) (relation (independent per-chord)))
     (register (ensemble series) (order series) (mode per-chord)))
 
-  (hierarchy (Ins Reg Har Per Dyn Ent Dur))
+  (hierarchy %s)
   (union none)
   (density %s)
 )|}
-      tr chordsize chordsize tr tr matrix_sexp forbidden_sexp density_sexp
+      tr chordsize chordsize tr tr matrix_sexp forbidden_sexp hierarchy_sexp density_sexp
   in
   match Pr26.Sexp.of_string src with
   | Error e -> failwith ("interval test formula failed to parse: " ^ e)
@@ -442,7 +448,7 @@ let () =
     (duration (ensemble series) (order series) (relation (independent per-chord)))
     (register (ensemble series) (order series) (mode per-chord)))
 
-  (hierarchy (Ins Reg Har Per Dyn Ent Dur))
+  (hierarchy (Reg Per Dyn Ent Dur Ins Har))
   (union none)
   (density (autonomous (low 2) (high 2) (principle (group (element series) (repetition series) (repetitions 1 4)))))
 )|}
@@ -526,7 +532,7 @@ let () =
     (duration (ensemble series) (order series) (relation (independent per-chord)))
     (register (ensemble series) (order series) (mode per-chord)))
 
-  (hierarchy (Ins Reg Har Per Dyn Ent Dur))
+  (hierarchy (Reg Per Dyn Ent Dur Ins Har))
   (union none)
   (density (autonomous (low 2) (high 2) (principle (group (element series) (repetition series) (repetitions 1 4)))))
 )|}
@@ -814,7 +820,7 @@ let () =
     build_chord_formula_ok ~tr:12
       ~chords_sexp:"((1 3) (2 5 8 11))"
       ~order_sexp:"(sequence (0 1))" ~transposition_sexp:"none"
-      ~hierarchy_sexp:"(Har Ins Reg Per Dyn Ent Dur)"
+      ~hierarchy_sexp:"(Har Per Dyn Ins Reg Ent Dur)"
       ~density_sexp:"chord-density"
   in
   let variants = Pr26.Score_generation.build_score sf in
@@ -840,7 +846,7 @@ let () =
   let sf =
     build_chord_formula_ok ~tr:12 ~chords_sexp:"((p 3 7))" ~order_sexp:"alea"
       ~transposition_sexp:"none"
-      ~hierarchy_sexp:"(Har Ins Reg Per Dyn Ent Dur)"
+      ~hierarchy_sexp:"(Har Per Dyn Ins Reg Ent Dur)"
       ~density_sexp:"chord-density"
   in
   let variants = Pr26.Score_generation.build_score sf in
@@ -881,6 +887,19 @@ let () =
   | Error ids -> assert (List.mem "harmony-requires-har-first" ids));
   print_endline "chord principle: hierarchy validation test passed"
 
+(* With several instruments per chord, a per-chord parameter (here
+   performance and dynamics) must come before Ins. *)
+let () =
+  (match
+     build_chord_formula ~tr:12 ~chords_sexp:"((1 3))" ~order_sexp:"alea"
+       ~transposition_sexp:"none"
+       ~hierarchy_sexp:"(Har Ins Reg Per Dyn Ent Dur)"
+       ~density_sexp:"chord-density"
+   with
+  | Ok _ -> assert false
+  | Error ids -> assert (List.mem "per-chord-requires-before-ins" ids));
+  print_endline "chord principle: per-chord-before-Ins validation test passed"
+
 (* CHORD principle and chord-density must always agree, in both directions. *)
 let () =
   (match
@@ -898,7 +917,7 @@ let () =
   (match
      build_chord_formula ~tr:12 ~chords_sexp:"()" ~order_sexp:"alea"
        ~transposition_sexp:"none"
-       ~hierarchy_sexp:"(Har Ins Reg Per Dyn Ent Dur)"
+       ~hierarchy_sexp:"(Har Per Dyn Ins Reg Ent Dur)"
        ~density_sexp:"chord-density"
    with
   | Ok _ -> assert false
@@ -907,7 +926,7 @@ let () =
      build_chord_formula ~tr:12
        ~chords_sexp:"((1 2 3 4 5 6 7 8 9 10 11 12 1))" ~order_sexp:"alea"
        ~transposition_sexp:"none"
-       ~hierarchy_sexp:"(Har Ins Reg Per Dyn Ent Dur)"
+       ~hierarchy_sexp:"(Har Per Dyn Ins Reg Ent Dur)"
        ~density_sexp:"chord-density"
    with
   | Ok _ -> assert false
@@ -1424,9 +1443,8 @@ let () =
    reaches the next provisional point (10.0) once shifted, so exactly one
    rest is placed. Checked for both [Union] (one merged layer) and
    [NoUnionPerLayer] (2 structurally-identical layers, each independently
-   getting the same rest at the same position) - exercising both of
-   [insert_rests_entries]'s call sites (3.6's [Union]/[NoUnionPerLayer]
-   branches) with one hand-derived shape. *)
+   getting the same rest at the same position) - exercising [insert_rests]
+   for both union modes with one hand-derived shape. *)
 let () =
   let check_layer (entries : Pr26.Score_generation.entry list) =
     assert (List.length entries = 9);
@@ -1581,7 +1599,7 @@ let () =
     (dynamics (ensemble series) (order series) (mode per-chord))
     (duration (ensemble series) (order series) (relation (independent per-chord)))
     (register (ensemble series) (order series) (mode per-chord)))
-  (hierarchy (Ins Reg Har Per Dyn Ent Dur))
+  (hierarchy (Reg Per Dyn Ent Dur Ins Har))
   (union none)
   (density (autonomous (low 2) (high 2) (principle (group (element series) (repetition series) (repetitions 1 4))))))|}
       pitch
