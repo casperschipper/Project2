@@ -626,12 +626,7 @@ end
 module Dynamic_modes = Set.Make (Dynamic)
 module Performance_modes = Set.Make (Performance)
 
-let default_dynamics =
-  [ "ppp"; "pp"; "p"; "mf"; "f"; "ff"; "fff" ]
-  |> List.map Dynamic.of_string |> Dynamic_modes.of_list
-
 let mk_ensemble group_list = Ensemble group_list
-let mk_ensemble_single group = SingleGroup group
 
 let of_nested_list lstlst =
   lstlst |> List.map Array.of_list |> Array.of_list |> fun x -> Table x
@@ -643,45 +638,6 @@ let chordsize mini maxi =
   if mini == 0 then Error InvalidChordSize
   else if maxi == 0 then Error InvalidChordSize
   else Ok (Chordsize { minsize = min mini maxi; maxsize = max mini maxi })
-
-(* a table is an array of arrays *)
-
-let allowed_performances lst =
-  let init = Performance_modes.empty in
-  lst
-  |> List.fold_left
-       (fun acc mode -> Performance_modes.add (Performance.of_string mode) acc)
-       init
-
-type performance_list = PerformanceList of Performance_modes.t
-
-let mk_performance_list strings = PerformanceList (allowed_performances strings)
-
-let select_performances (PerformanceList known) strings =
-  match
-    List.find_opt
-      (fun s -> not (Performance_modes.mem (Performance.of_string s) known))
-      strings
-  with
-  | Some s -> Error (UnknownPerformance s)
-  | None ->
-      Ok
-        (List.fold_left
-           (fun acc s -> Performance_modes.add (Performance.of_string s) acc)
-           Performance_modes.empty strings)
-
-let remove_performances (PerformanceList known) strings =
-  match
-    List.find_opt
-      (fun s -> not (Performance_modes.mem (Performance.of_string s) known))
-      strings
-  with
-  | Some s -> Error (UnknownPerformance s)
-  | None ->
-      Ok
-        (List.fold_left
-           (fun acc s -> Performance_modes.remove (Performance.of_string s) acc)
-           known strings)
 
 module Pitch_set = Set.Make (Int)
 
@@ -940,16 +896,7 @@ let series_select start =
   in
   Seq.unfold f (shuffled ())
 
-let ratio_sq lst =
-  let start =
-    lst |> List.concat_map (fun (x, n) -> repeat x n) |> Array.of_list
-  in
-  series_select start
-
 let sequence lst = Seq.cycle (List.to_seq lst)
-
-let sequence_select arr lst =
-  sequence lst |> Seq.map (fun i -> lookup_arr arr i)
 
 (* ensemble formation *)
 
@@ -1064,19 +1011,6 @@ let construct_ensemble_combination ~label ?(verbose = true)
       groups
   end;
   result
-
-let ensemble_to_array_union ensemble =
-  match ensemble with
-  | Ensemble e ->
-      e
-      |> List.map elements_from_indexed_ensemble
-      |> Array.concat
-      |> Array.map (fun { value; _ } -> value)
-  | SingleGroup g ->
-      g |> elements_from_indexed_ensemble
-      |> Array.map (fun { value; index } ->
-          ignore index;
-          value)
 
 (* RATIO weights are declared per LIST index (so before table groups are formed !) (EMR-3 4.3): [weighted] is the
    composer's (index, weight) list from the sexp. This turns it into a

@@ -49,14 +49,6 @@ type 'e series_state = SeriesState of { initial : 'e list; options : 'e list }
 type 'e sequence_state =
   | SequenceState of { initial : 'e list; options : 'e list }
 
-(* Moses will return two lists, those that fit the predicate and those that dont.
-This is useful when handling the hierarchy condition *)
-let moses f lst =
-  (* we expect small lists, so not worth doing fold_left *)
-  List.fold_right
-    (fun x (yes, no) -> if f x then (x :: yes, no) else (yes, x :: no))
-    lst ([], [])
-
 (* pick first item that qualifies pred, and returns the remaining options *)
 let pick_first pred lst =
   let rec aux acc = function
@@ -224,9 +216,6 @@ let group_pick_rep = function
   | GRSeries s ->
       let r, s' = series_draw s in
       (get_value r, GRSeries s')
-
-let mk_group_spec element repetition min_rep max_rep =
-  GroupSpec { element; repetition; min_rep; max_rep }
 
 let group_init arr (GroupSpec { element; repetition; min_rep; max_rep }) =
   let rep_range = Array.init (max_rep - min_rep + 1) (fun i -> i + min_rep) in
@@ -396,8 +385,3 @@ let tendency_advance (TendencyState s) =
 let tendency_draw (TendencyState { arr; _ } as state) =
   let lo, hi = tendency_bounds state in
   (Value (tendency_sample arr lo hi), tendency_advance state)
-
-(* Sample from the current window without advancing the mask position *)
-let tendency_peek (TendencyState { arr; _ } as state) =
-  let lo, hi = tendency_bounds state in
-  tendency_sample arr lo hi

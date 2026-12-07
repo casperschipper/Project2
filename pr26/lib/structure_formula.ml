@@ -147,17 +147,6 @@ let check_combination ~combination_loc ~instr_table_loc ~other_table_loc
       ]
   | _ -> []
 
-let mk portion smin smax emin emax =
-  let uf = UnitFloat.of_float_exn in
-  TendencySection
-    {
-      portion;
-      start_min = uf smin;
-      start_max = uf smax;
-      end_min = uf emin;
-      end_max = uf emax;
-    }
-
 let mk_structure_formula ~seed ~variant_duration ~n_variants ~instr_list
     ~instr_table ~instr_ensemble_group_selection ~ed_list ~ed_table
     ~number_of_instrument_groups ~perf_list ~performance_table ~dyn_list

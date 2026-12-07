@@ -148,11 +148,6 @@ let sel_draw_pred_tagged ?ctx ?(to_string = fun _ -> "") (p : 'a -> bool)
   | None -> ());
   (result, state')
 
-let sel_draw_pred ?ctx ?to_string (p : 'a -> bool) (state : 'a sel_state) :
-    'a * 'a sel_state =
-  let v, state' = sel_draw_pred_tagged ?ctx ?to_string p state in
-  (get_value v, state')
-
 (** Draw [n] values from [arr] using [principle], threading a single state
     through all draws (so e.g. [Series]/[Sequence] exhaust their options before
     repeating). *)

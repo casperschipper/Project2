@@ -1,0 +1,16 @@
+; Stricter warnings for development builds (release builds are unaffected).
+; Turns on almost every warning; the ones switched off below are style
+; warnings that mostly produce noise:
+;   4      fragile pattern match (a catch-all `_` case)
+;   9      record pattern without all fields
+;   40-42  type-directed disambiguation of constructor / field names
+;   44-45  `open` shadowing an identifier
+;   70     missing .mli file
+; Together with the lib/*.mli files, warning 32 (unused value) reports
+; functions that nothing uses (an error in dev builds, like dune's default
+; unused-variable warnings).
+
+(env
+ (dev
+  (flags
+   (:standard -w +a-4-9-40-41-42-44-45-70))))

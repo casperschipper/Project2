@@ -16,7 +16,6 @@ end = struct
            (Printf.sprintf "UnitFloat.of_float_exn: %f is not in [0,1]" x))
 end
 
-let singleton_array x = [| x |]
 let tuple_map f (x, y) = (f x, f y)
 let tuple_reduce f (x, y) = f x y
 
@@ -39,7 +38,6 @@ let print_int_list label lst =
 
 let lerp a b t = a +. (t *. (b -. a))
 let repeat x n = List.init n (fun _ -> x)
-let range a b = if a > b then [] else List.init (b - a) (fun x -> x + a)
 
 (* 
   Here we sample a list, allowing repetition
@@ -55,15 +53,6 @@ let choose_arr arr = arr.(Random.int (Array.length arr))
 (* return one value *)
 let choose_lst lst = choose_arr (Array.of_list lst)
 
-(* pick a random element, return (picked, remaining) *)
-let pick_random lst =
-  let arr = Array.of_list lst in
-  let n = Array.length arr in
-  let i = Random.int n in
-  let picked = arr.(i) in
-  let remaining = List.filteri (fun j _ -> j <> i) lst in
-  (picked, remaining)
-
 (* A seq.t of length n, just repeating the value *)
 let repeat_n elm n = Seq.repeat elm |> Seq.take n
 
@@ -76,7 +65,6 @@ let print_float_list label lst =
   Printf.printf "%s:\n [%s]\n" label
     (lst |> List.map (Printf.sprintf "%.3f") |> String.concat "; ")
 
-let bangs count = Seq.repeat () |> Seq.take count
 let lookup_arr arr i = arr.(i)
 
 let rec chunk chunkSize sq () =
